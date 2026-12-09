@@ -364,11 +364,11 @@ function rList(I){
   const c={all:gs.length,todo:0,plan:0,sent:0,skip:0};
   for(const [id] of gs)c[cat(I.get(id))]++;
   const base=c.all-c.skip,a=base?c.sent/base*100:0,b=base?(c.sent+c.plan)/base*100:0;
-  $('#meter').innerHTML=`<div class="meter"><div class="ring" style="--a:${a.toFixed(1)}%;--b:${b.toFixed(1)}%"><b>${Math.round(a)}<small>%</small></b></div><div class="mtxt"><small class="mlab">내 청첩장 전달 현황</small><h2><span class="num">${c.sent}</span>명에게 전달 <span class="mute">/ ${base}명</span></h2><div class="leg"><span style="--c:var(--ink)">전달 완료 ${c.sent}</span><span style="--c:var(--hot)">약속 잡힘 ${c.plan}</span><span style="--c:var(--line2)">아직 ${c.todo}</span>${c.skip?`<span class="sk" style="--c:transparent">안 함 ${c.skip}</span>`:''}</div></div></div>`;
+  $('#meter').innerHTML=`<div class="meter"><div class="ring" style="--a:${a.toFixed(1)}%;--b:${b.toFixed(1)}%"><b>${Math.round(a)}<small>%</small></b></div><div class="mtxt"><small class="mlab">청첩장 전달 현황</small><h2><span class="num">${c.sent}</span>명에게 전달 <span class="mute">/ ${base}명</span></h2><div class="leg"><span style="--c:var(--ink)">전달 완료 ${c.sent}</span><span style="--c:var(--hot)">약속 잡힘 ${c.plan}</span><span style="--c:var(--line2)">아직 ${c.todo}</span>${c.skip?`<span class="sk" style="--c:transparent">안 함 ${c.skip}</span>`:''}</div></div></div>`;
   $('#fchips').innerHTML=[['all','전체'],['todo','아직'],['plan','약속 잡힘'],['sent','전달 완료'],['skip','안 함']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${l}<b>${c[k]}</b></button>`).join('');
   const L=$('#list');
   if(!loaded){L.innerHTML='<p class="empty">불러오는 중...</p>';return}
-  if(!gs.length){L.innerHTML=`<p class="empty">내 명단이 아직 비어 있어요.<br>아래 <b>+ 사람</b>으로 추가하세요. 여러 명을 줄바꿈으로 한 번에 넣을 수 있어요.</p>`;return}
+  if(!gs.length){L.innerHTML=`<p class="empty">명단이 아직 비어 있어요.<br>아래 <b>+ 사람</b>으로 추가하세요. 여러 명을 줄바꿈으로 한 번에 넣을 수 있어요.</p>`;return}
   const q=S.q.trim().toLowerCase();
   const rows=gs.filter(([id,g])=>(S.f==='all'||cat(I.get(id))===S.f)&&(!q||[g.name,g.group,g.memo].join(' ').toLowerCase().includes(q)));
   if(!rows.length){L.innerHTML='<p class="empty">조건에 맞는 사람이 없어요.</p>';return}
@@ -396,7 +396,7 @@ function rMeets(){
   const up=ms.filter(([,m])=>!m.date||m.date>=t).sort((a,b)=>String(a[1].date||'0').localeCompare(String(b[1].date||'0'))||String(a[1].time||'').localeCompare(String(b[1].time||'')));
   const past=ms.filter(([,m])=>m.date&&m.date<t).sort((a,b)=>b[1].date.localeCompare(a[1].date)||String(b[1].time||'').localeCompare(String(a[1].time||'')));
   const tot=ms.reduce((s,[,m])=>s+(+m.cost||0),0);
-  el.innerHTML=`<div class="tiles"><div><b>${up.length}</b><small>다가오는 약속</small></div><div><b>${past.length}</b><small>지난 약속</small></div><div class="wide"><b class="num">${won(tot)}</b><small>내가 쓴 돈</small></div></div>`+
+  el.innerHTML=`<div class="tiles"><div><b>${up.length}</b><small>다가오는 약속</small></div><div><b>${past.length}</b><small>지난 약속</small></div><div class="wide"><b class="num">${won(tot)}</b><small>쓴 돈</small></div></div>`+
     (up.length?`<h2 class="sec-h">다가오는 약속</h2><ul class="mlist">${up.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
     (past.length?`<h2 class="sec-h">지난 약속</h2><ul class="mlist past">${past.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
     (ms.length?'':'<p class="empty">잡힌 약속이 없어요.<br>아래 <b>+ 약속</b>으로 날짜, 장소, 함께한 사람, 쓴 돈을 기록하세요.</p>');
@@ -444,7 +444,7 @@ function rSum(I){
   const gm=new Map();
   for(const [id,g] of S.g){if(!vis(g))continue;const i=I.get(id);if(i.st==='skip')continue;const k=g.group||'그룹 없음';const r=gm.get(k)||[0,0];r[1]++;if(i.sent)r[0]++;gm.set(k,r)}
   const grows=[...gm].sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0],'ko'));
-  el.innerHTML=`<div class="bigsum"><small>내가 청모와 답례에 쓴 돈</small><b>${won(sum(ms))}</b><span>청첩장 모임 ${won(sum(inv))} / 답례 ${won(sum(thx))}</span></div>
+  el.innerHTML=`<div class="bigsum"><small>청모와 답례에 쓴 돈</small><b>${won(sum(ms))}</b><span>청첩장 모임 ${won(sum(inv))} / 답례 ${won(sum(thx))}</span></div>
   <div class="tiles"><div><b>${ms.length}</b><small>약속</small></div><div><b>${ppl.size}</b><small>청모로 만난 사람</small></div><div class="wide"><b class="num">${won(avg)}</b><small>청모 1인당 평균</small></div></div>
   ${noCost?`<p class="note">비용을 안 적은 지난 약속이 ${noCost}개 있어요.</p>`:''}
   ${kinds.length?`<h2 class="sec-h">종류별</h2>${bars(kinds,won)}<p class="note">선물을 곁들인 청모 ${inv.filter(m=>m.gift).length}회</p>`:''}
@@ -594,7 +594,7 @@ function meetSheet(id,preset){
   <div class="fld"><span>종류</span><div class="seg">${radio('kind',Object.entries(KIND),KIND[m.kind]?m.kind:'etc')}</div></div>
   <label class="chk"><input type="checkbox" name="gift"${m.gift?' checked':''}> 선물도 함께 줌</label>
   <label class="fld" id="gn"${m.gift?'':' hidden'}><span>선물 내용</span><input name="giftNote" value="${esc(m.giftNote)}" placeholder="예: 디퓨저" autocomplete="off"></label>
-  ${moneyField('cost','내가 쓴 돈',m.cost,[['+1만',10000,'add'],['+5만',50000,'add'],['+10만',100000,'add']],'예: 85,000')}
+  ${moneyField('cost','쓴 돈',m.cost,[['+1만',10000,'add'],['+5만',50000,'add'],['+10만',100000,'add']],'예: 85,000')}
   <div class="fld"><span>목적</span><div class="seg">${radio('purpose',[['invite','청첩장 모임'],['thanks','답례 식사']],m.purpose==='thanks'?'thanks':'invite')}</div></div>
   <div class="fld"><span>함께한 사람 <b id="selc">${sel.size}</b>명</span><div class="pick"><div class="selc" id="chips"></div><input type="search" id="pq" placeholder="이름이나 그룹으로 찾기" autocomplete="off"><ul class="plist" id="plist"></ul><div class="addrow"><input id="newp" placeholder="명단에 없는 사람 바로 추가" autocomplete="off"><button type="button" class="btn ghost" id="newpb">추가</button></div></div></div>
   <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 다음엔 내가 산다고 함">${esc(m.memo)}</textarea></label>
