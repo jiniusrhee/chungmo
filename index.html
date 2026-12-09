@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>청모 장부</title>
+<meta name="description" content="청첩장 모임과 결혼식 답례를 기록하는 장부. 기록은 이 기기에만 저장돼요.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16131a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="청모 장부">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" href="icons/favicon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 다정하지만 단정한 결혼 준비 실무 장부
+   IDEA: 예식장 방명록, 축의금 장부처럼 괘선 긋고 날짜를 크게 매다는 책
+   PICTURE: 전달 현황 링(봉투 도장)과 명단 자체
+   COLOUR+TYPE: 흰 종이, 먹색, 신랑 파랑 / 신부 장미, 할 일은 주홍. Gowun Batang 제목, Pretendard 본문
+   LAYOUT: 한 칼럼 760px, 위에 누구 쪽 전환, 아래 고정 탭바, 수정은 바텀시트 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131a);--card:light-dark(#ffffff,#1e1922);--soft:light-dark(#faf4f6,#231d27);--ink:light-dark(#211b26,#f3edf0);--mute:light-dark(#6e6571,#a99fac);--line:light-dark(#eee7eb,#2f2834);--line2:light-dark(#e2d8de,#3b3341);--g:light-dark(#2f5bd3,#8ea8ff);--b:light-dark(#d4456f,#ff88aa);--hot:light-dark(#dd5220,#ff8d5e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:170px;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}.mute{color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;background:var(--mute)}
+.dot.g{background:var(--g)}.dot.b{background:var(--b)}.dot.both{background:linear-gradient(90deg,var(--g) 50%,var(--b) 50%)}
+.note{font-size:13.5px;color:var(--mute);margin:6px 0 0}
+.empty{padding:36px 8px;text-align:center;color:var(--mute);font-size:15px}
+.sec-h{font-size:20px;margin:28px 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.top .row{display:flex;align-items:center;gap:12px}
+.top h1{font-size:32px;flex:1}
+.dday{font-size:14.5px;color:var(--mute);margin-top:4px;min-height:22px}
+.dday b{color:var(--ink);font-size:17px;margin-left:4px}
+.link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.icon svg{width:22px;height:22px}
+.inst{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:600;font-size:14.5px;display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.inst svg{width:18px;height:18px}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:14px;background:var(--soft);padding:4px;border-radius:14px}
+.who button{border:0;background:transparent;border-radius:11px;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:600;font-size:15.5px}
+.who button small{font-weight:400;font-size:12.5px;color:var(--mute);min-height:18px}
+.who button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgb(0 0 0/.12)}
+.who .lab{display:flex;align-items:center;gap:6px}
+.banner{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;border-left:3px solid var(--hot)}
+.bk{display:block;width:100%;text-align:left;border-top:0;border-right:0;border-bottom:0;color:inherit;min-height:44px}
+</style>
+<header class="wrap top">
+  <div class="row">
+    <h1>청모 장부</h1>
+    <button class="inst" id="inst" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>앱으로 설치</span></button>
+    <button class="icon" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  </div>
+  <div class="dday" id="dday"></div>
+  <div class="who" id="who" role="group" aria-label="누구 쪽 보기">
+    <button data-view="g" aria-pressed="false"><span class="lab"><i class="dot g"></i><span class="t">신랑</span></span><small></small></button>
+    <button data-view="b" aria-pressed="false"><span class="lab"><i class="dot b"></i><span class="t">신부</span></span><small></small></button>
+    <button data-view="all" aria-pressed="false"><span class="lab"><i class="dot both"></i><span class="t">전체</span></span><small></small></button>
+  </div>
+  <div class="banner" id="banner" hidden></div>
+  <button class="banner bk" id="bk" type="button" data-act="settings" hidden></button>
+</header>
+
+<style>
+.meter{display:flex;gap:18px;align-items:center;margin-top:16px;padding:18px;border-radius:18px;background:var(--soft)}
+.ring{width:88px;height:88px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ink) 0 var(--a),var(--hot) var(--a) var(--b),var(--line2) var(--b) 100%)}
+.ring b{width:66px;height:66px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:23px;font-variant-numeric:tabular-nums}
+.ring small{font-size:13px;margin-left:1px}
+.mtxt h2{font-size:23px}
+.mtxt h2 .mute{font-size:17px;font-weight:400}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute);margin-top:8px}
+.leg span{white-space:nowrap}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
+.srch{margin-top:14px}
+input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);min-height:46px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line2);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button b{font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
+.grp{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 2px;padding-bottom:7px;border-bottom:1.5px solid var(--ink)}
+.grp h3{font-size:18px}
+.rows{list-style:none;margin:0;padding:0}
+.gr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.gr:focus-visible{outline:2px solid var(--g)}
+.gr .t{display:flex;flex-direction:column}
+.gr .nm{font-weight:600;font-size:16.5px}
+.gr .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line2)}
+.p-todo{color:var(--mute)}
+.p-plan{border-color:var(--hot);color:var(--hot);font-weight:600}
+.p-met{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.p-mobile,.p-hand,.p-post{background:var(--soft);border-color:transparent}
+.p-skip{color:var(--mute);text-decoration:line-through;opacity:.75}
+</style>
+<main>
+<section class="wrap view" id="v-list">
+  <div id="meter"></div>
+  <div class="srch"><input type="search" id="q" placeholder="이름, 그룹, 메모로 찾기" autocomplete="off"></div>
+  <div class="chips" id="fchips"></div>
+  <div id="list"><p class="empty">불러오는 중...</p></div>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.tiles .wide{grid-column:1/-1}
+.tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles .wide{grid-column:auto}}
+.tiles div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.tiles b{display:block;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}
+.tiles small{color:var(--mute);font-size:13px}
+.mlist{list-style:none;margin:0;padding:0}
+.mc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;width:100%;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
+.mc:focus-visible{outline:2px solid var(--g)}
+.when b{display:block;font-family:"Gowun Batang",serif;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
+.when small{display:block;font-size:12.5px;color:var(--mute);margin-top:5px;white-space:nowrap}
+.past .when b{color:var(--mute)}
+.ttl{display:block;font-weight:600;font-size:16.5px;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag.hot{background:var(--hot);color:#fff}
+.tag .dot{width:8px;height:8px}
+.ppl{display:block;font-size:14px;color:var(--mute)}
+.cost{font-weight:600;font-size:15px;text-align:right}
+.cost .mute{font-weight:400;font-size:13px}
+@media(max-width:440px){.mc{grid-template-columns:52px minmax(0,1fr)}.mc .cost{grid-column:2;text-align:left}.when b{font-size:23px}}
+</style>
+<section class="wrap view" id="v-meets" hidden>
+  <div id="meets"><p class="empty">불러오는 중...</p></div>
+</section>
+
+<style>
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;list-style:none}
+.tn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:10px minmax(0,1fr);gap:2px 12px;align-items:center;min-height:48px}
+.tn:focus-visible{outline:2px solid var(--g)}
+.tn .nm{font-weight:600;font-size:16.5px}
+.tn small{grid-column:2;font-size:13px;color:var(--mute);line-height:1.4}
+.tb{display:flex;gap:6px}
+.tg{min-height:44px;min-width:58px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:14px;white-space:nowrap}
+.tg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg.need{border-color:var(--hot);color:var(--hot);font-weight:700}
+</style>
+<section class="wrap view" id="v-thanks" hidden>
+  <div id="tmeter"></div>
+  <div class="chips" id="tchips"></div>
+  <ul class="rows" id="tlist"><li class="empty">불러오는 중...</li></ul>
+</section>
+
+<style>
+.bigsum{padding:20px;border-radius:18px;background:var(--ink);color:var(--bg);margin-top:16px}
+.bigsum small{font-size:14px;opacity:.78}
+.bigsum b{display:block;font-family:"Gowun Batang",serif;font-size:clamp(34px,10vw,52px);line-height:1.05;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.bigsum span{font-size:14px;opacity:.82}
+.bars{list-style:none;margin:6px 0 0;padding:0}
+.bars li{display:grid;grid-template-columns:minmax(64px,108px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+.bars .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.trk{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.trk i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.bars .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}
+.bars .v small{color:var(--mute);margin-left:4px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+<section class="wrap view" id="v-sum" hidden>
+  <div id="sum"><p class="empty">불러오는 중...</p></div>
+</section>
+</main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px max(8px,calc(50vw - 380px)) calc(6px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:none;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;color:var(--mute)}
+.nav button[aria-current=page]{color:var(--ink);font-weight:700}
+.nav svg{width:23px;height:23px}
+.fab{position:fixed;right:max(16px,calc(50vw - 364px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:54px;padding:0 22px;font-weight:700;font-size:16px;box-shadow:0 8px 22px rgb(0 0 0/.22);display:flex;align-items:center;gap:6px}
+.fab[hidden]{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:60;font-size:14.5px;max-width:calc(100vw - 32px);box-shadow:0 6px 18px rgb(0 0 0/.2)}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:36px;white-space:nowrap}
+</style>
+<button class="fab" id="fab" data-act="add"><span aria-hidden="true">+</span><span id="fabt">사람</span></button>
+<nav class="nav" aria-label="화면">
+  <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.3"/><path d="M3 19.5c.8-3.3 3.2-5.2 6-5.2s5.2 1.9 6 5.2M15.8 5a3.1 3.1 0 0 1 0 6M18 14.6c1.5.8 2.6 2.4 3 4.9"/></svg>명단</button>
+  <button data-tab="meets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>약속</button>
+  <button data-tab="thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="16" height="11.5" rx="1.5"/><path d="M3 9h18M12 9v11.5M12 9C10.6 5.6 6.6 5 6.6 7.4S10 9 12 9zm0 0c1.4-3.4 5.4-4 5.4-1.6S14 9 12 9z"/></svg>답례</button>
+  <button data-tab="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M11 20V5M17 20v-6M2.5 20.5h19"/></svg>요약</button>
+</nav>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:rgb(24 14 20/.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgb(0 0 0/.22);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(28px);opacity:.5}}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:22px}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-16px;background:var(--bg);padding:6px 0 8px;z-index:1}
+.sh-h h2{font-size:23px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;flex:none}
+.fld{display:block;margin:14px 0}
+.fld>span{display:block;font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.fld input:not([type=radio]):not([type=checkbox]),.fld textarea,.cp{width:100%;display:block;font-size:16px;padding:11px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);min-height:46px;-webkit-appearance:none;appearance:none}
+.fld textarea{resize:vertical;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border:1px solid var(--line2);border-radius:999px;font-size:15px;white-space:nowrap}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:2px solid var(--g);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:10px;min-height:46px;font-size:16px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--ink);flex:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 12px}
+.sub-h{font-size:18px;margin:26px 0 0;padding-top:16px;border-top:1.5px solid var(--ink)}
+.btn{border:0;background:var(--ink);color:var(--bg);border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;font-size:16px}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.danger{color:var(--hot)}
+.sh-f{display:flex;gap:8px;justify-content:space-between;margin-top:22px}
+.sh-f .btn:last-child{flex:1}
+.mini{list-style:none;margin:0 0 10px;padding:0}
+.mini button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-size:14.5px}
+.mini button:focus-visible{outline:2px solid var(--g)}
+.pick{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--card)}
+.selc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.selc:empty{display:none}
+.selc button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:34px;padding:0 6px 0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.selc button i{font-style:normal;opacity:.7;padding:0 4px}
+.plist{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.plist label{display:grid;grid-template-columns:22px 10px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:2px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.plist input{width:20px;height:20px;accent-color:var(--ink);margin:0}
+.plist .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist .pn small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.plist .ps{font-size:12px;color:var(--mute);white-space:nowrap}
+.plist .more{padding:12px 4px;font-size:13.5px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.addrow input{font-size:16px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);min-height:46px}
+.cp{font-family:ui-monospace,monospace;font-size:13px}
+</style>
+<div class="sheet" id="sheet" hidden></div>
+<input type="file" id="restoreIn" accept=".json,.txt,application/json,text/plain" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const WD='일월화수목금토';
+const md=s=>{if(!s)return '날짜 미정';const d=pd(s);return (d.getMonth()+1)+'.'+d.getDate()+' ('+WD[d.getDay()]+')'};
+const won=n=>Math.round(Number(n)||0).toLocaleString('ko-KR')+'원';
+const num=v=>{let s=String(v??'').replace(/[,\s원₩]/g,'');if(!s)return null;let k=1;if(/만$/.test(s)){k=1e4;s=s.slice(0,-1)}else if(/천$/.test(s)){k=1e3;s=s.slice(0,-1)}const n=parseFloat(s);return isFinite(n)?Math.round(n*k):null};
+let seq=0;const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
+const KIND={meal:'식사',coffee:'커피',drink:'술자리',etc:'기타'};
+const RANK={meal:3,drink:3,coffee:1,etc:1};
+const ST={todo:'아직',plan:'약속 잡힘',met:'만나서 전달',mobile:'모바일 전달',hand:'직접 건넴',post:'우편 전달',skip:'안 함'};
+const S={g:new Map(),m:new Map(),set:{},view:'all',tab:'list',f:'all',tf:'todo',q:''};
+try{S.view=localStorage.getItem('cm.view')||'all';S.tab=localStorage.getItem('cm.tab')||'list'}catch(e){}
+if(!['g','b','all'].includes(S.view))S.view='all';
+if(!['list','meets','thanks','sum'].includes(S.tab))S.tab='list';
+let loaded=true,setLoaded=true;
+const KEY='chungmo.data.v1';
+const nm=k=>k==='g'?(S.set.gName||'신랑'):k==='b'?(S.set.bName||'신부'):'공동';
+const hn=k=>k==='both'?'둘이 함께':nm(k);
+const vis=g=>S.view==='all'||g.side===S.view||g.side==='both';
+const vm=m=>S.view==='all'||m.host===S.view||m.host==='both';
+const vlab=()=>S.view==='all'?'전체':nm(S.view)+' 쪽';
+const newGuest=o=>({name:'',side:'both',group:'',memo:'',delivery:'',attend:'',money:null,tGift:false,tGiftNote:'',tMeal:'auto',tMealDone:false,createdAt:Date.now(),...o});
+const byName=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ko');
+
+/* ---------- 계산 ---------- */
+function index(){
+  const t=today(),by=new Map(),info=new Map();
+  for(const [id,m] of S.m)for(const gid of (m.guests||[])){if(!by.has(gid))by.set(gid,[]);by.get(gid).push([id,m])}
+  for(const [id,g] of S.g){
+    const ms=(by.get(id)||[]).sort((a,b)=>String(a[1].date||'').localeCompare(String(b[1].date||'')));
+    const inv=ms.filter(x=>x[1].purpose!=='thanks');
+    const done=inv.filter(x=>x[1].date&&x[1].date<t);
+    const plan=inv.filter(x=>!x[1].date||x[1].date>=t);
+    let rank=0,gift=false;
+    for(const [,m] of done){rank=Math.max(rank,RANK[m.kind]||1);if(m.gift)gift=true}
+    const st=done.length?'met':plan.length?'plan':(ST[g.delivery]?g.delivery:'todo');
+    const sent=['met','mobile','hand','post'].includes(st);
+    const auto=sent&&(rank+(gift?1:0))<2;
+    const needMeal=st!=='skip'&&(g.tMeal==='need'||(g.tMeal!=='no'&&auto));
+    const mealByMeet=ms.some(x=>x[1].purpose==='thanks'&&x[1].date&&x[1].date<t);
+    info.set(id,{ms,done,plan,rank,gift,st,sent,auto,needMeal,mealByMeet,mealDone:!!g.tMealDone||mealByMeet});
+  }
+  return info;
+}
+const cat=i=>i.st==='skip'?'skip':i.sent?'sent':i.st==='plan'?'plan':'todo';
+
+/* ---------- 저장 ---------- */
+const snapshot=()=>({app:'chungmo',v:1,savedAt:new Date().toISOString(),guests:Object.fromEntries(S.g),meets:Object.fromEntries(S.m),settings:S.set});
+function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY)}catch(e){return false}
+  if(!raw)return true;
+  try{const o=JSON.parse(raw);S.g=new Map(Object.entries(o.guests||{}));S.m=new Map(Object.entries(o.meets||{}));S.set=o.settings||{};return true}
+  catch(e){try{localStorage.setItem(KEY+'.broken.'+Date.now(),raw)}catch(_){}return false}
+}
+let saveFail=false;
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify(snapshot()));if(saveFail){saveFail=false;banner('#banner','')}}
+  catch(e){saveFail=true;banner('#banner','이 기기에 저장하지 못했어요. 저장 공간이 부족하거나 시크릿 모드일 수 있어요. 설정에서 백업 파일을 먼저 저장해 두세요.')}
+}
+function apply(o){S.g=new Map(Object.entries(o.guests||{}));S.m=new Map(Object.entries(o.meets||{}));S.set={...(o.settings||{})};persist();render()}
+function put(col,id,data,mode){
+  const map=col==='guests'?S.g:col==='meets'?S.m:null;
+  if(map){if(mode==='delete')map.delete(id);else map.set(id,mode==='update'?{...(map.get(id)||{}),...data}:data)}
+  else S.set={...data};
+  persist();render();
+}
+function del(col,id){
+  const map=col==='guests'?S.g:S.m,old=map.get(id);if(!old)return;
+  put(col,id,null,'delete');closeSheet();
+  toast((col==='guests'?(old.name||'이 사람')+' 님을':'약속을')+' 삭제했어요',()=>put(col,id,{...old},'set'));
+}
+
+/* ---------- 화면 ---------- */
+function render(){
+  const I=index();
+  rHead(I);
+  for(const v of ['list','meets','thanks','sum'])$('#v-'+v).hidden=S.tab!==v;
+  document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $('#fab').hidden=S.tab==='sum';
+  $('#fabt').textContent=S.tab==='meets'?'약속':'사람';
+  if(S.tab==='list')rList(I);else if(S.tab==='meets')rMeets(I);else if(S.tab==='thanks')rThanks(I);else rSum(I);
+}
+
+function rHead(I){
+  const cnt=k=>{let n=0,t=0;for(const [id,g] of S.g){if(k!=='all'&&g.side!==k&&g.side!=='both')continue;const i=I.get(id);if(i.st==='skip')continue;t++;if(i.sent)n++}return '전달 '+n+'/'+t};
+  document.querySelectorAll('#who button').forEach(b=>{const k=b.dataset.view;b.setAttribute('aria-pressed',String(S.view===k));b.querySelector('.t').textContent=k==='all'?'전체':nm(k);b.querySelector('small').textContent=loaded?cnt(k):''});
+  const bk=$('#bk'),lb=lastBk(),n=S.g.size+S.m.size;
+  if(n>=10&&Date.now()-lb>14*864e5){bk.textContent=lb?'마지막 백업이 '+ago(lb)+'이에요. 기록은 이 폰에만 있으니 눌러서 백업해 두세요.':'기록은 이 폰에만 있어요. 눌러서 백업 파일을 한 번 저장해 두세요.';bk.hidden=false}else bk.hidden=true;
+  const el=$('#dday');
+  if(!setLoaded){el.textContent='';return}
+  if(!S.set.date){el.innerHTML='<button class="link" data-act="settings">예식일을 넣으면 D-day가 보여요</button>';return}
+  const d=pd(S.set.date),dd=Math.round((d-pd(today()))/864e5);
+  el.innerHTML=esc(d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WD[d.getDay()]+') 예식까지')+' <b class="num">'+(dd>0?'D-'+dd:dd===0?'D-DAY':'D+'+(-dd))+'</b>';
+}
+
+function gRow(id,g,i){
+  const last=i.plan[0]||i.done[i.done.length-1];
+  let sub='';
+  if(last){const m=last[1];sub=md(m.date)+' '+(KIND[m.kind]||'기타')+(m.place?' / '+m.place:'')+(m.gift?' / 선물':'')}
+  else if(g.memo)sub=g.memo;
+  return `<li><button class="gr" data-act="guest" data-id="${esc(id)}"><span class="dot ${esc(g.side)}"></span><span class="t"><span class="nm">${esc(g.name)}</span>${sub?`<span class="sub">${esc(sub)}</span>`:''}</span><span class="pill p-${esc(i.st)}">${ST[i.st]}</span></button></li>`;
+}
+
+function rList(I){
+  const gs=[...S.g].filter(([,g])=>vis(g));
+  const c={all:gs.length,todo:0,plan:0,sent:0,skip:0};
+  for(const [id] of gs)c[cat(I.get(id))]++;
+  const base=c.all-c.skip,a=base?c.sent/base*100:0,b=base?(c.sent+c.plan)/base*100:0;
+  $('#meter').innerHTML=`<div class="meter"><div class="ring" style="--a:${a.toFixed(1)}%;--b:${b.toFixed(1)}%"><b>${Math.round(a)}<small>%</small></b></div><div class="mtxt"><h2><span class="num">${c.sent}</span>명 전달 <span class="mute">/ ${base}명</span></h2><div class="leg"><span style="--c:var(--ink)">전달 완료 ${c.sent}</span><span style="--c:var(--hot)">약속 잡힘 ${c.plan}</span><span style="--c:var(--line2)">아직 ${c.todo}</span>${c.skip?`<span style="--c:transparent">안 함 ${c.skip}</span>`:''}</div></div></div>`;
+  $('#fchips').innerHTML=[['all','전체'],['todo','아직'],['plan','약속 잡힘'],['sent','전달 완료'],['skip','안 함']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${l}<b>${c[k]}</b></button>`).join('');
+  const L=$('#list');
+  if(!loaded){L.innerHTML='<p class="empty">불러오는 중...</p>';return}
+  if(!gs.length){L.innerHTML=`<p class="empty">${S.g.size?'이 쪽 명단은 아직 비어 있어요.':'명단이 비어 있어요.'}<br>아래 <b>+ 사람</b>으로 추가하세요. 여러 명을 줄바꿈으로 한 번에 넣을 수 있어요.</p>`;return}
+  const q=S.q.trim().toLowerCase();
+  const rows=gs.filter(([id,g])=>(S.f==='all'||cat(I.get(id))===S.f)&&(!q||[g.name,g.group,g.memo].join(' ').toLowerCase().includes(q)));
+  if(!rows.length){L.innerHTML='<p class="empty">조건에 맞는 사람이 없어요.</p>';return}
+  const groups=new Map();
+  for(const r of rows){const k=r[1].group||'';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  const ord={todo:0,plan:1,sent:2,skip:3};
+  L.innerHTML=[...groups.keys()].sort((x,y)=>!x?1:!y?-1:x.localeCompare(y,'ko')).map(k=>{
+    const arr=groups.get(k).sort((x,y)=>ord[cat(I.get(x[0]))]-ord[cat(I.get(y[0]))]||byName(x[1],y[1]));
+    const all=gs.filter(x=>(x[1].group||'')===k&&I.get(x[0]).st!=='skip');
+    return `<div class="grp"><h3>${esc(k||'그룹 없음')}</h3><span class="num mute">${all.filter(x=>I.get(x[0]).sent).length}/${all.length}</span></div><ul class="rows">${arr.map(([id,g])=>gRow(id,g,I.get(id))).join('')}</ul>`;
+  }).join('');
+}
+
+function mCard(id,m,t){
+  const names=(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean);
+  const d=m.date?pd(m.date):null;
+  const when=d?`<b>${d.getMonth()+1}.${d.getDate()}</b><small>${WD[d.getDay()]}요일${m.time?' '+esc(m.time):''}</small>`:`<b>미정</b><small>${m.time?esc(m.time):'&nbsp;'}</small>`;
+  return `<li><button class="mc" data-act="meet" data-id="${esc(id)}"><span class="when">${when}</span><span><span class="ttl">${esc(m.place||'장소 미정')}</span><span class="tags">${m.date===t?'<span class="tag hot">오늘</span>':''}${m.purpose==='thanks'?'<span class="tag hot">답례</span>':''}<span class="tag">${KIND[m.kind]||'기타'}</span>${m.gift?`<span class="tag">선물${m.giftNote?' '+esc(m.giftNote):''}</span>`:''}<span class="tag"><i class="dot ${esc(m.host)}"></i>${esc(hn(m.host))}</span></span><span class="ppl">${names.length?esc(names.join(', '))+` <span class="num">(${names.length}명)</span>`:'함께한 사람 미지정'}</span></span><span class="cost num">${m.cost?won(m.cost):'<span class="mute">비용 미입력</span>'}</span></button></li>`;
+}
+
+function rMeets(){
+  const el=$('#meets');
+  if(!loaded){el.innerHTML='<p class="empty">불러오는 중...</p>';return}
+  const t=today(),ms=[...S.m].filter(([,m])=>vm(m));
+  const up=ms.filter(([,m])=>!m.date||m.date>=t).sort((a,b)=>String(a[1].date||'0').localeCompare(String(b[1].date||'0'))||String(a[1].time||'').localeCompare(String(b[1].time||'')));
+  const past=ms.filter(([,m])=>m.date&&m.date<t).sort((a,b)=>b[1].date.localeCompare(a[1].date)||String(b[1].time||'').localeCompare(String(a[1].time||'')));
+  const tot=ms.reduce((s,[,m])=>s+(+m.cost||0),0);
+  el.innerHTML=`<div class="tiles"><div><b>${up.length}</b><small>다가오는 약속</small></div><div><b>${past.length}</b><small>지난 약속</small></div><div class="wide"><b class="num">${won(tot)}</b><small>쓴 돈 (${esc(vlab())})</small></div></div>`+
+    (up.length?`<h2 class="sec-h">다가오는 약속</h2><ul class="mlist">${up.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
+    (past.length?`<h2 class="sec-h">지난 약속</h2><ul class="mlist past">${past.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
+    (ms.length?'':'<p class="empty">잡힌 약속이 없어요.<br>아래 <b>+ 약속</b>으로 날짜, 장소, 함께한 사람, 쓴 돈을 기록하세요.</p>');
+}
+
+function treat(i,g){
+  let s;
+  if(i.done.length){const best=i.done.reduce((a,x)=>(RANK[x[1].kind]||1)>(RANK[a[1].kind]||1)?x:a);s='청모 '+(KIND[best[1].kind]||'기타')+' '+md(best[1].date)+(i.gift?' + 선물':'')}
+  else if(i.st==='plan')s='청모 예정 '+md(i.plan[0][1].date);
+  else s={todo:'아직 전달 전',mobile:'모바일로만 전달',hand:'직접 건넴 (대접 없이)',post:'우편으로만 전달'}[i.st]||ST[i.st];
+  return [s,g.attend==='yes'?'참석':g.attend==='no'?'불참':'',g.money?'축의 '+won(g.money):'',g.tGift&&g.tGiftNote?g.tGiftNote:''].filter(Boolean).join(' / ');
+}
+
+function rThanks(I){
+  const gs=[...S.g].filter(([id,g])=>vis(g)&&I.get(id).st!=='skip').map(([id,g])=>{const i=I.get(id),giftT=i.sent||g.attend==='yes',left=(giftT&&!g.tGift)||(i.needMeal&&!i.mealDone);return {id,g,i,giftT,left}});
+  const gt=gs.filter(x=>x.giftT),mt=gs.filter(x=>x.i.needMeal);
+  const gd=gt.filter(x=>x.g.tGift).length,mdn=mt.filter(x=>x.i.mealDone).length;
+  $('#tmeter').innerHTML=`<div class="tiles t3"><div><b class="num">${gd}/${gt.length}</b><small>답례 선물</small></div><div><b class="num">${mdn}/${mt.length}</b><small>밥 사기</small></div><div><b>${gs.filter(x=>x.g.attend==='yes').length}</b><small>참석 표시</small></div></div><p class="note">청모 때 식사나 술자리 없이 커피만, 또는 모바일로만 전한 사람은 <b>밥 사기</b>로 표시돼요. 커피에 선물을 곁들였으면 빠져요. 이름을 눌러 직접 바꿀 수 있어요.</p>`;
+  const F={todo:x=>x.left,meal:x=>x.i.needMeal,done:x=>x.giftT&&!x.left,all:()=>true};
+  $('#tchips').innerHTML=[['todo','할 일 남음'],['meal','밥 사야 할 사람'],['done','다 끝남'],['all','전체']].map(([k,l])=>`<button data-tf="${k}" aria-pressed="${S.tf===k}">${l}<b>${gs.filter(F[k]).length}</b></button>`).join('');
+  const L=$('#tlist');
+  if(!loaded){L.innerHTML='<li class="empty">불러오는 중...</li>';return}
+  const rows=gs.filter(F[S.tf]).sort((x,y)=>(+(y.i.needMeal&&!y.i.mealDone)-+(x.i.needMeal&&!x.i.mealDone))||(+y.left-+x.left)||byName(x.g,y.g));
+  L.innerHTML=rows.length?rows.map(({id,g,i})=>{
+    const need=i.needMeal&&!i.mealDone;
+    return `<li class="tr"><button class="tn" data-act="guest" data-id="${esc(id)}"><span class="dot ${esc(g.side)}"></span><span class="nm">${esc(g.name)}</span><small>${esc(treat(i,g))}</small></button><span class="tb"><button class="tg${g.tGift?' on':''}" data-act="tgift" data-id="${esc(id)}" aria-pressed="${!!g.tGift}">선물${g.tGift?' ✓':''}</button><button class="tg${i.mealDone?' on':''}${need?' need':''}" data-act="tmeal" data-id="${esc(id)}" aria-pressed="${i.mealDone}">${i.mealDone?'밥 ✓':need?'밥 사기':'밥'}</button></span></li>`;
+  }).join(''):`<li class="empty">${gs.length?'해당하는 사람이 없어요.':'명단에 사람이 생기면 여기서 답례를 챙길 수 있어요.'}</li>`;
+}
+
+function bars(rows,fmt){
+  const mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<ul class="bars">${rows.map(([l,v,extra,dot])=>`<li><span class="lb">${dot?`<i class="dot ${esc(dot)}"></i>`:''}${esc(l)}</span><span class="trk"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><span class="v">${fmt(v)}${extra?`<small>${esc(extra)}</small>`:''}</span></li>`).join('')}</ul>`;
+}
+
+function rSum(I){
+  const el=$('#sum');
+  if(!loaded){el.innerHTML='<p class="empty">불러오는 중...</p>';return}
+  const t=today(),ms=[...S.m.values()].filter(vm);
+  const sum=a=>a.reduce((s,m)=>s+(+m.cost||0),0);
+  const inv=ms.filter(m=>m.purpose!=='thanks'),thx=ms.filter(m=>m.purpose==='thanks');
+  const ppl=new Set();inv.forEach(m=>(m.guests||[]).forEach(x=>S.g.has(x)&&ppl.add(x)));
+  const avg=ppl.size?sum(inv)/ppl.size:0;
+  const noCost=ms.filter(m=>m.date&&m.date<t&&!m.cost).length;
+  const hosts=(S.view==='all'?['g','b','both']:[S.view,'both']).map(k=>{const a=ms.filter(m=>m.host===k);return [hn(k),sum(a),a.length+'회',k]});
+  const kinds=Object.keys(KIND).map(k=>{const a=ms.filter(m=>(KIND[m.kind]?m.kind:'etc')===k);return [KIND[k],sum(a),a.length+'회']}).filter(r=>r[2]!=='0회');
+  const gm=new Map();
+  for(const [id,g] of S.g){if(!vis(g))continue;const i=I.get(id);if(i.st==='skip')continue;const k=g.group||'그룹 없음';const r=gm.get(k)||[0,0];r[1]++;if(i.sent)r[0]++;gm.set(k,r)}
+  const grows=[...gm].sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0],'ko'));
+  el.innerHTML=`<div class="bigsum"><small>청모와 답례에 쓴 돈 (${esc(vlab())})</small><b>${won(sum(ms))}</b><span>청첩장 모임 ${won(sum(inv))} / 답례 ${won(sum(thx))}</span></div>
+  <div class="tiles"><div><b>${ms.length}</b><small>약속</small></div><div><b>${ppl.size}</b><small>청모로 만난 사람</small></div><div class="wide"><b class="num">${won(avg)}</b><small>청모 1인당 평균</small></div></div>
+  ${noCost?`<p class="note">비용을 안 적은 지난 약속이 ${noCost}개 있어요.</p>`:''}
+  <h2 class="sec-h">누가 썼나</h2>${bars(hosts,won)}
+  ${kinds.length?`<h2 class="sec-h">종류별</h2>${bars(kinds,won)}<p class="note">선물을 곁들인 청모 ${inv.filter(m=>m.gift).length}회</p>`:''}
+  ${grows.length?`<h2 class="sec-h">그룹별 전달 현황</h2><ul class="bars">${grows.map(([k,[s,n]])=>`<li><span class="lb">${esc(k)}</span><span class="trk"><i style="width:${(n?s/n*100:0).toFixed(1)}%"></i></span><span class="v">${s}/${n}명</span></li>`).join('')}</ul>`:''}
+  <h2 class="sec-h">내보내기</h2><p class="note">표 형식으로 복사돼서 엑셀이나 구글 시트에 그대로 붙여 넣을 수 있어요. 지금 보고 있는 쪽(${esc(vlab())}) 기준이에요.</p>
+  <div class="btnrow"><button class="btn ghost" data-act="copyg">명단 복사</button><button class="btn ghost" data-act="copym">약속 복사</button></div>`;
+}
+
+/* ---------- 시트 ---------- */
+const sheet=$('#sheet');
+function openSheet(html,mount){sheet.innerHTML='<div class="panel" role="dialog" aria-modal="true">'+html+'</div>';sheet.hidden=false;document.body.style.overflow='hidden';sheet.querySelector('.panel').scrollTop=0;if(mount)mount(sheet)}
+function closeSheet(){sheet.hidden=true;sheet.innerHTML='';document.body.style.overflow=''}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+const radio=(n,opts,v)=>opts.map(([k,l])=>`<label><input type="radio" name="${n}" value="${esc(k)}"${k===v?' checked':''}><span>${esc(l)}</span></label>`).join('');
+const head=t=>`<div class="sh-h"><h2>${esc(t)}</h2><button type="button" class="x" data-act="close" aria-label="닫기">✕</button></div>`;
+
+function guestSheet(id,after){
+  const g=id?S.g.get(id):newGuest({side:S.view==='all'?'both':S.view});
+  if(!g)return;
+  const i=id?index().get(id):null;
+  const groups=[...new Set([...S.g.values()].map(x=>x.group).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+  openSheet(`<form id="gf" novalidate>${head(id?g.name||'사람 정보':'사람 추가')}
+  ${id?`<label class="fld"><span>이름</span><input name="name" value="${esc(g.name)}" autocomplete="off"></label>`:`<label class="fld"><span>이름</span><textarea name="name" rows="3" placeholder="여러 명이면 줄바꿈이나 쉼표로 구분&#10;예: 김민수, 박서연"></textarea></label>`}
+  <div class="fld"><span>누구 지인</span><div class="seg">${radio('side',[['g',nm('g')],['b',nm('b')],['both','공동']],g.side)}</div></div>
+  <label class="fld"><span>그룹</span><input name="group" list="glist" value="${esc(g.group)}" placeholder="예: 회사 동기, 대학교, 고등학교, 친척" autocomplete="off"><datalist id="glist">${groups.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></label>
+  <div class="fld"><span>청첩장 전달</span>${i&&(i.st==='met'||i.st==='plan')?`<p class="note" style="margin:0 0 8px">${i.st==='met'?'약속 기록상 만나서 전달했어요.':'약속이 잡혀 있어요.'} 약속 기록이 아래 선택보다 우선해요.</p>`:''}<div class="seg">${radio('delivery',[['','아직'],['mobile','모바일'],['hand','직접 건넴'],['post','우편'],['skip','안 함']],g.delivery||'')}</div></div>
+  <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 2월엔 출장, 평일 저녁만 가능">${esc(g.memo)}</textarea></label>
+  ${id?`<div class="fld"><span>약속 기록</span>${i.ms.length?`<ul class="mini">${i.ms.map(([mid,m])=>`<li><button type="button" data-act="meet" data-id="${esc(mid)}"><span class="num">${md(m.date)}</span> ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.purpose==='thanks'?' (답례)':''}${m.gift?' / 선물':''}${m.cost?` <span class="mute num">${won(m.cost)}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">아직 기록된 약속이 없어요.</p>'}<button type="button" class="btn ghost" data-act="meetwith" data-id="${esc(id)}">이 사람과 약속 추가</button></div>
+  <h3 class="sub-h">결혼식 이후</h3>
+  <div class="fld"><span>참석</span><div class="seg">${radio('attend',[['','미정'],['yes','참석'],['no','불참']],g.attend||'')}</div></div>
+  <label class="fld"><span>축의금</span><input name="money" inputmode="decimal" value="${g.money?esc(g.money):''}" placeholder="예: 100000 또는 10만" autocomplete="off"></label>
+  <label class="chk"><input type="checkbox" name="tGift"${g.tGift?' checked':''}> 답례 선물 전달함</label>
+  <label class="fld"><span>선물 메모</span><input name="tGiftNote" value="${esc(g.tGiftNote)}" placeholder="예: 핸드크림 세트" autocomplete="off"></label>
+  <div class="fld"><span>밥 사기</span><div class="seg">${radio('tMeal',[['auto','자동 ('+(i.auto?'필요':'필요 없음')+')'],['need','필요'],['no','필요 없음']],g.tMeal||'auto')}</div></div>
+  <label class="chk"><input type="checkbox" name="tMealDone"${g.tMealDone?' checked':''}> 밥 사기 완료${i.mealByMeet?' (답례 약속 기록으로 이미 완료)':''}</label>`:''}
+  <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delguest" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
+    const f=el.querySelector('#gf');
+    f.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();
+      const base={side:str('side')||'both',group:str('group'),memo:str('memo'),delivery:str('delivery')};
+      if(id){
+        const name=str('name');if(!name){f.elements.name.focus();return}
+        put('guests',id,{...base,name,attend:str('attend'),money:num(fd.get('money')),tGift:!!fd.get('tGift'),tGiftNote:str('tGiftNote'),tMeal:str('tMeal')||'auto',tMealDone:!!fd.get('tMealDone')},'update');
+        closeSheet();toast('저장했어요');
+      }else{
+        const names=str('name').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+        if(!names.length){f.elements.name.focus();return}
+        const ids=names.map(n=>{const nid=uid();put('guests',nid,newGuest({...base,name:n}),'set');return nid});
+        closeSheet();toast(names.length+'명 추가했어요');
+        if(after)after(ids);
+      }
+    });
+  });
+}
+
+function meetSheet(id,preset){
+  const m=id?S.m.get(id):{date:'',time:'',place:'',kind:'meal',gift:false,giftNote:'',cost:null,host:S.view==='all'?'both':S.view,guests:[],purpose:'invite',memo:'',...(preset||{})};
+  if(!m)return;
+  const sel=new Set((m.guests||[]).filter(x=>S.g.has(x)));
+  openSheet(`<form id="mf" novalidate>${head(id?'약속 기록':'약속 추가')}
+  <div class="two"><label class="fld"><span>날짜</span><input type="date" name="date" value="${esc(m.date)}"></label><label class="fld"><span>시간</span><input type="time" name="time" value="${esc(m.time)}"></label></div>
+  <label class="fld"><span>장소</span><input name="place" value="${esc(m.place)}" placeholder="예: 강남역 근처 고깃집" autocomplete="off"></label>
+  <div class="fld"><span>종류</span><div class="seg">${radio('kind',Object.entries(KIND),KIND[m.kind]?m.kind:'etc')}</div></div>
+  <label class="chk"><input type="checkbox" name="gift"${m.gift?' checked':''}> 선물도 함께 줌</label>
+  <label class="fld" id="gn"${m.gift?'':' hidden'}><span>선물 내용</span><input name="giftNote" value="${esc(m.giftNote)}" placeholder="예: 디퓨저" autocomplete="off"></label>
+  <div class="two"><label class="fld"><span>쓴 돈</span><input name="cost" inputmode="decimal" value="${m.cost?esc(m.cost):''}" placeholder="예: 85000 또는 8.5만" autocomplete="off"></label>
+  <div class="fld"><span>누가 만났나</span><div class="seg">${radio('host',[['g',nm('g')],['b',nm('b')],['both','둘이']],m.host||'both')}</div></div></div>
+  <div class="fld"><span>목적</span><div class="seg">${radio('purpose',[['invite','청첩장 모임'],['thanks','답례 식사']],m.purpose==='thanks'?'thanks':'invite')}</div></div>
+  <div class="fld"><span>함께한 사람 <b id="selc">${sel.size}</b>명</span><div class="pick"><div class="selc" id="chips"></div><input type="search" id="pq" placeholder="이름이나 그룹으로 찾기" autocomplete="off"><ul class="plist" id="plist"></ul><div class="addrow"><input id="newp" placeholder="명단에 없는 사람 바로 추가" autocomplete="off"><button type="button" class="btn ghost" id="newpb">추가</button></div></div></div>
+  <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 다음엔 내가 산다고 함">${esc(m.memo)}</textarea></label>
+  <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delmeet" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
+    const f=el.querySelector('#mf'),E=f.elements,pl=el.querySelector('#plist'),pq=el.querySelector('#pq'),ch=el.querySelector('#chips'),np=el.querySelector('#newp');
+    const drawChips=()=>{el.querySelector('#selc').textContent=sel.size;ch.innerHTML=[...sel].map(x=>[x,S.g.get(x)]).filter(x=>x[1]).map(([x,g])=>`<button type="button" data-un="${esc(x)}">${esc(g.name)}<i aria-label="빼기">✕</i></button>`).join('')};
+    const drawPick=()=>{
+      const q=pq.value.trim().toLowerCase(),host=E.host.value,I=index();
+      const pri=([x,g])=>sel.has(x)?0:(host==='both'||g.side===host||g.side==='both')?(I.get(x).sent?2:1):3;
+      let arr=[...S.g].filter(([,g])=>!q||[g.name,g.group].join(' ').toLowerCase().includes(q)).sort((a,b)=>pri(a)-pri(b)||String(a[1].group||'').localeCompare(String(b[1].group||''),'ko')||byName(a[1],b[1]));
+      const more=arr.length>80;arr=arr.slice(0,80);
+      pl.innerHTML=arr.length?arr.map(([x,g])=>`<li><label><input type="checkbox" value="${esc(x)}"${sel.has(x)?' checked':''}><i class="dot ${esc(g.side)}"></i><span class="pn">${esc(g.name)}${g.group?`<small>${esc(g.group)}</small>`:''}</span><span class="ps">${ST[I.get(x).st]}</span></label></li>`).join('')+(more?'<li class="more mute">이름으로 검색하면 더 찾을 수 있어요</li>':''):`<li class="more mute">${S.g.size?'찾는 사람이 없어요.':'명단이 비어 있어요.'} 아래에서 바로 추가하세요.</li>`;
+      drawChips();
+    };
+    drawPick();
+    pq.addEventListener('input',drawPick);
+    f.addEventListener('change',e=>{
+      const c=e.target;
+      if(c.closest('#plist')&&c.type==='checkbox'){c.checked?sel.add(c.value):sel.delete(c.value);drawChips()}
+      else if(c.name==='host')drawPick();
+      else if(c.name==='gift')el.querySelector('#gn').hidden=!c.checked;
+    });
+    f.addEventListener('click',e=>{const u=e.target.closest('[data-un]');if(!u)return;sel.delete(u.dataset.un);const cb=[...pl.querySelectorAll('input')].find(x=>x.value===u.dataset.un);if(cb)cb.checked=false;drawChips()});
+    const addNew=()=>{const names=np.value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;const h=E.host.value;for(const n of names){const nid=uid();put('guests',nid,newGuest({name:n,side:h==='g'||h==='b'?h:'both'}),'set');sel.add(nid)}np.value='';drawPick();toast(names.length+'명을 명단에 추가했어요')};
+    el.querySelector('#newpb').addEventListener('click',addNew);
+    np.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew()}});
+    pq.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+    f.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();
+      const gift=!!fd.get('gift');
+      const data={date:str('date'),time:str('time'),place:str('place'),kind:str('kind')||'etc',gift,giftNote:gift?str('giftNote'):'',cost:num(fd.get('cost')),host:str('host')||'both',purpose:str('purpose')||'invite',guests:[...sel],memo:str('memo')};
+      if(id)put('meets',id,data,'update');else put('meets',uid(),{...data,createdAt:Date.now()},'set');
+      closeSheet();toast(id?'저장했어요':'약속을 추가했어요');
+    });
+  });
+}
+
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const lastBk=()=>{try{return +(localStorage.getItem('cm.lastBackup')||0)}catch(e){return 0}};
+const ago=t=>{if(!t)return '아직 안 함';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'오늘':d+'일 전'};
+const installHow=()=>isIOS?'Safari 아래쪽의 <b>공유</b> 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요. 홈 화면 아이콘으로 열면 주소창 없는 앱으로 떠요.':'Chrome 오른쪽 위 <b>⋮</b> 메뉴에서 <b>앱 설치</b>(또는 홈 화면에 추가)를 누르세요. 삼성 인터넷이면 아래쪽 메뉴의 <b>현재 페이지 추가</b>에서 홈 화면을 고르세요.';
+function setSheet(){
+  openSheet(`<form id="sf">${head('설정')}
+  <div class="two"><label class="fld"><span>신랑 이름</span><input name="gName" value="${esc(S.set.gName||'')}" placeholder="신랑" autocomplete="off"></label><label class="fld"><span>신부 이름</span><input name="bName" value="${esc(S.set.bName||'')}" placeholder="신부" autocomplete="off"></label></div>
+  <label class="fld"><span>예식일</span><input type="date" name="date" value="${esc(S.set.date||'')}"></label>
+  <div class="sh-f"><button class="btn" type="submit">저장</button></div>
+  <h3 class="sub-h">백업</h3>
+  <p class="note">기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 앱 데이터를 지우면 사라지니 가끔 백업 파일을 저장해 두세요. 마지막 백업: <b>${ago(lastBk())}</b> (명단 ${S.g.size}명, 약속 ${S.m.size}개)</p>
+  <div class="btnrow"><button type="button" class="btn ghost" data-act="backup">백업 파일 저장</button>${canShareFile()?'<button type="button" class="btn ghost" data-act="sharebk">다른 앱으로 보내기</button>':''}<button type="button" class="btn ghost" data-act="restore">백업 불러오기</button></div>
+  ${standalone()?'':`<h3 class="sub-h">앱으로 설치</h3><p class="note">${installHow()}</p>`}
+  </form>`,el=>{
+    const f=el.querySelector('#sf');
+    f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();put('settings','main',{...S.set,gName:str('gName'),bName:str('bName'),date:str('date')},'set');closeSheet();toast('저장했어요')});
+  });
+}
+
+/* ---------- 백업 ---------- */
+const fname=()=>'chungmo-backup-'+today()+'.json';
+const bkText=()=>JSON.stringify(snapshot(),null,1);
+function markBk(){try{localStorage.setItem('cm.lastBackup',String(Date.now()))}catch(e){}render()}
+function canShareFile(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'text/plain'})]}))}catch(e){return false}}
+function doBackup(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download=fname();
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
+  markBk();closeSheet();toast('백업 파일을 저장했어요 (다운로드 폴더)');
+}
+async function doShareBk(){
+  try{await navigator.share({files:[new File([bkText()],fname(),{type:'text/plain'})],title:'청모 장부 백업'});markBk();closeSheet();toast('백업을 보냈어요')}
+  catch(e){if(!e||e.name!=='AbortError')toast('보내지 못했어요. 백업 파일 저장을 써 주세요')}
+}
+const rin=$('#restoreIn');
+rin.addEventListener('change',async()=>{
+  const file=rin.files&&rin.files[0];rin.value='';if(!file)return;
+  let o=null;try{o=JSON.parse(await file.text())}catch(e){}
+  if(!o||o.app!=='chungmo'||typeof o.guests!=='object'||typeof o.meets!=='object'){toast('청모 장부 백업 파일이 아니에요');return}
+  const ng=Object.keys(o.guests||{}).length,nmz=Object.keys(o.meets||{}).length,when=o.savedAt?new Date(o.savedAt).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'}):'';
+  openSheet(head('백업 불러오기')+`<p>${when?esc(when)+'에 저장한 ':''}백업에 명단 <b>${ng}명</b>, 약속 <b>${nmz}개</b>가 있어요.</p><p class="note">지금 이 폰의 기록(명단 ${S.g.size}명, 약속 ${S.m.size}개)은 백업 내용으로 바뀌어요. 바로 뒤에 되돌리기도 할 수 있어요.</p><div class="sh-f"><button type="button" class="btn ghost" data-act="close">취소</button><button type="button" class="btn" id="doRestore">불러오기</button></div>`,el=>{
+    el.querySelector('#doRestore').addEventListener('click',()=>{const prev=snapshot();apply(o);closeSheet();toast('백업을 불러왔어요',()=>apply(prev))});
+  });
+});
+
+
+/* ---------- 내보내기 ---------- */
+const tsv=rows=>rows.map(r=>r.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+function copyText(text){
+  const fallback=()=>openSheet(head('직접 복사')+'<p class="note">자동 복사가 막혔어요. 아래를 길게 눌러 전체 선택 후 복사하세요.</p><textarea class="cp" readonly rows="12"></textarea>',el=>{const ta=el.querySelector('textarea');ta.value=text;ta.focus();ta.select()});
+  try{navigator.clipboard.writeText(text).then(()=>toast('복사했어요. 엑셀이나 시트에 붙여 넣으세요'),fallback)}catch(e){fallback()}
+}
+function csvGuests(){
+  const I=index();
+  return tsv([['이름','누구 지인','그룹','청첩장','약속 기록','참석','축의금','답례 선물','선물 메모','밥 사기 필요','밥 사기 완료','메모'],...[...S.g].filter(([,g])=>vis(g)).sort((a,b)=>String(a[1].group||'').localeCompare(String(b[1].group||''),'ko')||byName(a[1],b[1])).map(([id,g])=>{const i=I.get(id);return [g.name,g.side==='both'?'공동':nm(g.side),g.group,ST[i.st],i.ms.map(([,m])=>(m.date||'날짜 미정')+' '+(KIND[m.kind]||'기타')+(m.place?' '+m.place:'')+(m.purpose==='thanks'?' (답례)':'')).join('; '),g.attend==='yes'?'참석':g.attend==='no'?'불참':'',g.money||'',g.tGift?'O':'',g.tGiftNote,i.needMeal?'O':'',i.mealDone?'O':'',g.memo]})]);
+}
+function csvMeets(){
+  return tsv([['날짜','시간','장소','종류','목적','선물','선물 내용','쓴 돈','누가','함께한 사람','메모'],...[...S.m.values()].filter(vm).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(m=>[m.date,m.time,m.place,KIND[m.kind]||'기타',m.purpose==='thanks'?'답례':'청첩장',m.gift?'O':'',m.giftNote,m.cost||'',hn(m.host),(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean).join(', '),m.memo])]);
+}
+
+/* ---------- 이벤트 ---------- */
+let tt;
+function toast(msg,undo){const el=$('#toast');el.innerHTML='<span></span>'+(undo?'<button type="button">되돌리기</button>':'');el.firstChild.textContent=msg;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true;toast('되돌렸어요')};clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},undo?6500:2400)}
+function banner(sel,t){const b=$(sel);b.textContent=t;b.hidden=!t}
+function store(){try{localStorage.setItem('cm.view',S.view);localStorage.setItem('cm.tab',S.tab)}catch(e){}}
+$('#q').addEventListener('input',e=>{S.q=e.target.value;rList(index())});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-view],[data-tab],[data-f],[data-tf]');
+  if(!b)return;
+  const d=b.dataset;
+  if(d.view){S.view=d.view;store();render();return}
+  if(d.tab){S.tab=d.tab;store();render();window.scrollTo(0,0);return}
+  if(d.f){S.f=d.f;render();return}
+  if(d.tf){S.tf=d.tf;render();return}
+  const id=d.id;
+  switch(d.act){
+    case 'guest':guestSheet(id);break;
+    case 'meet':meetSheet(id);break;
+    case 'add':S.tab==='meets'?meetSheet():guestSheet();break;
+    case 'settings':setSheet();break;
+    case 'close':closeSheet();break;
+    case 'delguest':del('guests',id);break;
+    case 'delmeet':del('meets',id);break;
+    case 'meetwith':{const g=S.g.get(id);if(g)meetSheet(null,{guests:[id],host:g.side==='both'?(S.view==='all'?'both':S.view):g.side});break}
+    case 'tgift':{const g=S.g.get(id);if(g)put('guests',id,{tGift:!g.tGift},'update');break}
+    case 'tmeal':{const g=S.g.get(id),i=index().get(id);if(!g)break;if(i.mealByMeet&&!g.tMealDone){toast('답례 식사 약속이 기록돼 있어서 완료로 보여요');break}put('guests',id,{tMealDone:!g.tMealDone},'update');break}
+    case 'copyg':copyText(csvGuests());break;
+    case 'copym':copyText(csvMeets());break;
+    case 'backup':doBackup();break;
+    case 'sharebk':doShareBk();break;
+    case 'restore':rin.click();break;
+  }
+});
+
+/* ---------- 시작 ---------- */
+if(!load())banner('#banner','저장된 기록을 읽지 못했어요. 백업 파일이 있으면 설정에서 불러와 주세요.');
+render();
+window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
+
+/* ---------- 앱으로 설치 ---------- */
+let bip=null;
+const inst=$('#inst');
+const showInst=()=>{inst.hidden=standalone()||!(bip||isIOS)};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;showInst()});
+window.addEventListener('appinstalled',()=>{bip=null;showInst();toast('설치했어요. 홈 화면이나 앱 목록에서 청모 장부를 열어 주세요')});
+inst.addEventListener('click',async()=>{
+  if(bip){const p=bip;bip=null;try{await p.prompt();await p.userChoice}catch(e){console.error(e)}showInst();return}
+  openSheet(head('앱으로 설치')+`<p>${installHow()}</p><p class="note">기록은 설치한 앱 안에 저장돼요. 브라우저에서 적던 기록은 설정의 백업 파일로 옮길 수 있어요.</p>`);
+});
+showInst();
+}
+</script>
+</body>
+</html>
