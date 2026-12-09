@@ -1,5 +1,5 @@
 // 청모 장부 서비스 워커: 앱 화면을 저장해 두고 오프라인에서도 열리게 함
-const APP = 'chungmo-app-v6';
+const APP = 'chungmo-app-v7';
 const FONTS = 'chungmo-fonts';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-48.png'];
 
