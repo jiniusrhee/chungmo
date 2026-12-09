@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>청모 장부</title>
 <meta name="description" content="청첩장 모임과 결혼식 답례를 기록하는 장부. 기록은 이 기기에만 저장돼요.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,9 +27,12 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#16131a);--card:light-dark(#ffffff,#1e1922);--soft:light-dark(#faf4f6,#231d27);--ink:light-dark(#211b26,#f3edf0);--mute:light-dark(#6e6571,#a99fac);--line:light-dark(#eee7eb,#2f2834);--line2:light-dark(#e2d8de,#3b3341);--g:light-dark(#2f5bd3,#8ea8ff);--b:light-dark(#d4456f,#ff88aa);--hot:light-dark(#dd5220,#ff8d5e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:170px;-webkit-tap-highlight-color:transparent}
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:170px;-webkit-tap-highlight-color:transparent;word-break:keep-all;overflow-wrap:anywhere}
+body.lock{overflow:hidden}
+body.typing .nav,body.typing .fab{display:none}
 h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;margin:0;line-height:1.15;text-wrap:balance}
-button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .1s,background-color .15s}button:active{transform:scale(.97)}[hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}.mute{color:var(--mute)}
@@ -83,16 +86,16 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[h
 .ring{width:88px;height:88px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--ink) 0 var(--a),var(--hot) var(--a) var(--b),var(--line2) var(--b) 100%)}
 .ring b{width:66px;height:66px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:23px;font-variant-numeric:tabular-nums}
 .ring small{font-size:13px;margin-left:1px}
-.mtxt h2{font-size:23px}
+.mtxt h2{font-size:clamp(19px,6vw,23px)}
+@media(max-width:360px){.meter{gap:14px;padding:14px}.ring{width:74px;height:74px}.ring b{width:56px;height:56px;font-size:20px}}
 .mtxt h2 .mute{font-size:17px;font-weight:400}
 .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;color:var(--mute);margin-top:8px}
 .leg span{white-space:nowrap}
 .leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--c)}
 .srch{margin-top:14px}
 input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);min-height:46px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1px solid var(--line2);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
+.chips button{border:1px solid var(--line2);background:var(--card);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips button b{font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
 .grp{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:24px 0 2px;padding-bottom:7px;border-bottom:1.5px solid var(--ink)}
@@ -102,7 +105,9 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .gr:focus-visible{outline:2px solid var(--g)}
 .gr .t{display:flex;flex-direction:column}
 .gr .nm{font-weight:600;font-size:16.5px}
-.gr .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr .sub{font-size:13px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gr:active,.mc:active,.tn:active{background:var(--soft);transform:none}
+.gr,.mc,.tn,.mini button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .pill{font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line2)}
 .p-todo{color:var(--mute)}
 .p-plan{border-color:var(--hot);color:var(--hot);font-weight:600}
@@ -113,7 +118,7 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 <main>
 <section class="wrap view" id="v-list">
   <div id="meter"></div>
-  <div class="srch"><input type="search" id="q" placeholder="이름, 그룹, 메모로 찾기" autocomplete="off"></div>
+  <div class="srch"><input type="search" id="q" placeholder="이름, 그룹, 메모로 찾기" autocomplete="off" enterkeyhint="search"></div>
   <div class="chips" id="fchips"></div>
   <div id="list"><p class="empty">불러오는 중...</p></div>
 </section>
@@ -124,23 +129,24 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .tiles.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(min-width:560px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles .wide{grid-column:auto}}
 .tiles div{background:var(--soft);border-radius:14px;padding:12px 14px}
-.tiles b{display:block;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;line-height:1.25}
+.tiles b{display:block;font-size:clamp(18px,5.6vw,21px);font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
 .tiles small{color:var(--mute);font-size:13px}
 .mlist{list-style:none;margin:0;padding:0}
-.mc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;width:100%;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
+.mc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(3.4em,max-content) minmax(0,1fr) auto;gap:14px;width:100%;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
 .mc:focus-visible{outline:2px solid var(--g)}
 .when b{display:block;font-family:"Gowun Batang",serif;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
-.when small{display:block;font-size:12.5px;color:var(--mute);margin-top:5px;white-space:nowrap}
+.when small{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;white-space:nowrap;line-height:1.3}
+.when small+small{margin-top:1px}
 .past .when b{color:var(--mute)}
 .ttl{display:block;font-weight:600;font-size:16.5px;line-height:1.3}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 6px}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;line-height:1.4;padding:3px 9px;border-radius:12px;background:var(--soft);max-width:100%}
 .tag.hot{background:var(--hot);color:#fff}
 .tag .dot{width:8px;height:8px}
 .ppl{display:block;font-size:14px;color:var(--mute)}
 .cost{font-weight:600;font-size:15px;text-align:right}
 .cost .mute{font-weight:400;font-size:13px}
-@media(max-width:440px){.mc{grid-template-columns:52px minmax(0,1fr)}.mc .cost{grid-column:2;text-align:left}.when b{font-size:23px}}
+@media(max-width:440px){.mc{grid-template-columns:minmax(3em,max-content) minmax(0,1fr)}.mc .cost{grid-column:2;text-align:left}.when b{font-size:23px}}
 </style>
 <section class="wrap view" id="v-meets" hidden>
   <div id="meets"><p class="empty">불러오는 중...</p></div>
@@ -156,6 +162,7 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .tg{min-height:44px;min-width:58px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:14px;white-space:nowrap}
 .tg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tg.need{border-color:var(--hot);color:var(--hot);font-weight:700}
+@media(max-width:360px){.tr{grid-template-columns:minmax(0,1fr)}.tb{padding-left:22px}.tb .tg{flex:1}}
 </style>
 <section class="wrap view" id="v-thanks" hidden>
   <div id="tmeter"></div>
@@ -169,8 +176,10 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .bigsum b{display:block;font-family:"Gowun Batang",serif;font-size:clamp(34px,10vw,52px);line-height:1.05;margin:6px 0 8px;font-variant-numeric:tabular-nums}
 .bigsum span{font-size:14px;opacity:.82}
 .bars{list-style:none;margin:6px 0 0;padding:0}
-.bars li{display:grid;grid-template-columns:minmax(64px,108px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
-.bars .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lb v" "trk trk";gap:6px 10px;align-items:center;padding:10px 0;font-size:14.5px;border-bottom:1px solid var(--line)}
+@media(min-width:560px){.bars li{grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;grid-template-areas:"lb trk v"}}
+.bars .lb{grid-area:lb;display:flex;align-items:center;gap:6px}
+.bars .trk{grid-area:trk}.bars .v{grid-area:v}
 .trk{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
 .trk i{display:block;height:100%;background:var(--ink);border-radius:99px}
 .bars .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:14px}
@@ -189,6 +198,7 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .nav svg{width:23px;height:23px}
 .fab{position:fixed;right:max(16px,calc(50vw - 364px));bottom:calc(86px + env(safe-area-inset-bottom));z-index:21;border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:54px;padding:0 22px;font-weight:700;font-size:16px;box-shadow:0 8px 22px rgb(0 0 0/.22);display:flex;align-items:center;gap:6px}
 .fab[hidden]{display:none}
+.fab.mini{padding:0;width:54px;justify-content:center;font-size:22px}.fab.mini #fabt{display:none}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(152px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:60;font-size:14.5px;max-width:calc(100vw - 32px);box-shadow:0 6px 18px rgb(0 0 0/.2)}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:36px;white-space:nowrap}
@@ -205,10 +215,11 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 <style>
 .sheet{position:fixed;inset:0;z-index:50;background:rgb(24 14 20/.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
-.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgb(0 0 0/.22);animation:up .22s ease-out}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding:6px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgb(0 0 0/.22);animation:up .22s ease-out;transition:transform .2s ease-out}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line2);margin:4px auto 2px;touch-action:none}
 @keyframes up{from{transform:translateY(28px);opacity:.5}}
 @media(min-width:700px){.sheet{align-items:center}.panel{border-radius:22px}}
-.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-16px;background:var(--bg);padding:6px 0 8px;z-index:1}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-6px;background:var(--bg);padding:6px 0 8px;z-index:1;touch-action:pan-x}
 .sh-h h2{font-size:23px}
 .x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;flex:none}
 .fld{display:block;margin:14px 0}
@@ -231,23 +242,29 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .sh-f{display:flex;gap:8px;justify-content:space-between;margin-top:22px}
 .sh-f .btn:last-child{flex:1}
 .mini{list-style:none;margin:0 0 10px;padding:0}
-.mini button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-size:14.5px}
+.mini button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 12px;border-radius:10px;background:var(--soft);margin-bottom:6px;font-size:14.5px;line-height:1.45}
+.mini button:active{background:var(--line2)}
 .mini button:focus-visible{outline:2px solid var(--g)}
 .pick{border:1px solid var(--line2);border-radius:14px;padding:10px;background:var(--card)}
 .selc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .selc:empty{display:none}
 .selc button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;min-height:34px;padding:0 6px 0 12px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .selc button i{font-style:normal;opacity:.7;padding:0 4px}
-.plist{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.plist{list-style:none;margin:8px 0 0;padding:0;max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain}
+.plist label:has(input:checked){background:var(--soft)}
 .plist label{display:grid;grid-template-columns:22px 10px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px;padding:2px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .plist input{width:20px;height:20px;accent-color:var(--ink);margin:0}
-.plist .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plist .pn small{color:var(--mute);margin-left:6px;font-size:12.5px}
+.plist .pn{display:flex;flex-direction:column;line-height:1.3;padding:4px 0}
+.plist .pn small{color:var(--mute);font-size:12.5px}
 .plist .ps{font-size:12px;color:var(--mute);white-space:nowrap}
 .plist .more{padding:12px 4px;font-size:13.5px}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .addrow input{font-size:16px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--bg);min-height:46px}
 .cp{font-family:ui-monospace,monospace;font-size:13px}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:7px}
+.mh{color:var(--mute);font-size:13.5px;min-height:1em}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips button{min-height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-size:13.5px}
 </style>
 <div class="sheet" id="sheet" hidden></div>
 <input type="file" id="restoreIn" accept=".json,.txt,application/json,text/plain" hidden>
@@ -260,7 +277,7 @@ const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
 const WD='일월화수목금토';
-const md=s=>{if(!s)return '날짜 미정';const d=pd(s);return (d.getMonth()+1)+'.'+d.getDate()+' ('+WD[d.getDay()]+')'};
+const md=s=>{if(!s)return '날짜 미정';const d=pd(s);return (d.getMonth()+1)+'.'+d.getDate()+'\u00a0('+WD[d.getDay()]+')'};
 const won=n=>Math.round(Number(n)||0).toLocaleString('ko-KR')+'원';
 const num=v=>{let s=String(v??'').replace(/[,\s원₩]/g,'');if(!s)return null;let k=1;if(/만$/.test(s)){k=1e4;s=s.slice(0,-1)}else if(/천$/.test(s)){k=1e3;s=s.slice(0,-1)}const n=parseFloat(s);return isFinite(n)?Math.round(n*k):null};
 let seq=0;const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,6);
@@ -268,7 +285,7 @@ const KIND={meal:'식사',coffee:'커피',drink:'술자리',etc:'기타'};
 const RANK={meal:3,drink:3,coffee:1,etc:1};
 const ST={todo:'아직',plan:'약속 잡힘',met:'만나서 전달',mobile:'모바일 전달',hand:'직접 건넴',post:'우편 전달',skip:'안 함'};
 const S={g:new Map(),m:new Map(),set:{},view:'all',tab:'list',f:'all',tf:'todo',q:''};
-try{S.view=localStorage.getItem('cm.view')||'all';S.tab=localStorage.getItem('cm.tab')||'list'}catch(e){}
+try{S.view=localStorage.getItem('cm.view')||'all'}catch(e){}
 if(!['g','b','all'].includes(S.view))S.view='all';
 if(!['list','meets','thanks','sum'].includes(S.tab))S.tab='list';
 let loaded=true,setLoaded=true;
@@ -326,7 +343,7 @@ function put(col,id,data,mode){
 }
 function del(col,id){
   const map=col==='guests'?S.g:S.m,old=map.get(id);if(!old)return;
-  put(col,id,null,'delete');closeSheet();
+  put(col,id,null,'delete');closeSheet(true);
   toast((col==='guests'?(old.name||'이 사람')+' 님을':'약속을')+' 삭제했어요',()=>put(col,id,{...old},'set'));
 }
 
@@ -336,7 +353,7 @@ function render(){
   rHead(I);
   for(const v of ['list','meets','thanks','sum'])$('#v-'+v).hidden=S.tab!==v;
   document.querySelectorAll('.nav button').forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $('#fab').hidden=S.tab==='sum';
+  $('#fab').hidden=S.tab==='sum'||S.tab==='thanks';
   $('#fabt').textContent=S.tab==='meets'?'약속':'사람';
   if(S.tab==='list')rList(I);else if(S.tab==='meets')rMeets(I);else if(S.tab==='thanks')rThanks(I);else rSum(I);
 }
@@ -387,7 +404,7 @@ function rList(I){
 function mCard(id,m,t){
   const names=(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean);
   const d=m.date?pd(m.date):null;
-  const when=d?`<b>${d.getMonth()+1}.${d.getDate()}</b><small>${WD[d.getDay()]}요일${m.time?' '+esc(m.time):''}</small>`:`<b>미정</b><small>${m.time?esc(m.time):'&nbsp;'}</small>`;
+  const when=d?`<b>${d.getMonth()+1}.${d.getDate()}</b><small>${WD[d.getDay()]}요일</small>${m.time?`<small class="num">${esc(m.time)}</small>`:''}`:`<b>미정</b>${m.time?`<small class="num">${esc(m.time)}</small>`:''}`;
   return `<li><button class="mc" data-act="meet" data-id="${esc(id)}"><span class="when">${when}</span><span><span class="ttl">${esc(m.place||'장소 미정')}</span><span class="tags">${m.date===t?'<span class="tag hot">오늘</span>':''}${m.purpose==='thanks'?'<span class="tag hot">답례</span>':''}<span class="tag">${KIND[m.kind]||'기타'}</span>${m.gift?`<span class="tag">선물${m.giftNote?' '+esc(m.giftNote):''}</span>`:''}<span class="tag"><i class="dot ${esc(m.host)}"></i>${esc(hn(m.host))}</span></span><span class="ppl">${names.length?esc(names.join(', '))+` <span class="num">(${names.length}명)</span>`:'함께한 사람 미지정'}</span></span><span class="cost num">${m.cost?won(m.cost):'<span class="mute">비용 미입력</span>'}</span></button></li>`;
 }
 
@@ -459,13 +476,94 @@ function rSum(I){
 
 /* ---------- 시트 ---------- */
 const sheet=$('#sheet');
-function openSheet(html,mount){sheet.innerHTML='<div class="panel" role="dialog" aria-modal="true">'+html+'</div>';sheet.hidden=false;document.body.style.overflow='hidden';sheet.querySelector('.panel').scrollTop=0;if(mount)mount(sheet)}
-function closeSheet(){sheet.hidden=true;sheet.innerHTML='';document.body.style.overflow=''}
+/* 시트는 겹쳐 쌓이고, 하나마다 방문 기록을 하나씩 남겨서 뒤로가기로 하나씩 닫힘 */
+const stack=[];let hasGuard=false,tabEntry=false;
+function hpush(k){try{history.pushState({cm:1,k,d:stack.length},'');return true}catch(e){return false}}
+function ensureGuard(){if(!hasGuard&&hpush('guard'))hasGuard=true}
+try{history.replaceState({cm:1,k:'root',d:0},'')}catch(e){}
+function showStack(){
+  const top=stack[stack.length-1];
+  stack.forEach(p=>{p.hidden=p!==top});
+  sheet.hidden=!top;document.body.classList.toggle('lock',!!top);
+}
+function openSheet(html,mount){
+  const p=document.createElement('div');p.className='panel';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
+  p.innerHTML='<div class="grab" aria-hidden="true"></div>'+html;
+  const mark=e=>{if(e.target&&e.target.id!=='pq')p.dirty=true};
+  p.addEventListener('input',mark);p.addEventListener('change',mark);
+  stack.push(p);sheet.appendChild(p);showStack();
+  ensureGuard();hpush('sheet');
+  if(mount)mount(p);
+  p.scrollTop=0;dragClose(p);
+  return p;
+}
+function closeTop(){
+  const p=stack.pop();if(!p)return;
+  p.remove();p.style.transform='';showStack();
+  const top=stack[stack.length-1];if(top&&top._refresh)top._refresh();
+  if(p.dirty&&!p.saved)toast('저장하지 않고 닫았어요',()=>reopen(p),'다시 열기');
+}
+function reopen(p){stack.push(p);sheet.appendChild(p);showStack();ensureGuard();hpush('sheet')}
+const topIsMine=()=>{const s=history.state;return !!(s&&s.cm&&s.k==='sheet'&&s.d===stack.length)};
+function closeSheet(saved){
+  const p=stack[stack.length-1];if(!p)return;
+  if(saved)p.saved=true;
+  if(topIsMine())history.back();else closeTop();
+}
+function closeAll(saved){
+  if(!stack.length)return;
+  if(saved)stack.forEach(p=>{p.saved=true});
+  if(topIsMine())history.go(-stack.length);else while(stack.length)closeTop();
+}
+function goTab(t){
+  if(t===S.tab){window.scrollTo({top:0,behavior:'smooth'});return}
+  if(t==='list'&&tabEntry){history.back();return}
+  if(t!=='list'&&S.tab==='list'){ensureGuard();if(hpush('tab'))tabEntry=true}
+  S.tab=t;render();window.scrollTo(0,0);
+}
+window.addEventListener('popstate',e=>{
+  const st=e.state||{},k=st.cm?st.k:'root';
+  if(k==='root')hasGuard=false;
+  const keep=k==='sheet'?(st.d||0):0;
+  if(stack.length>keep){while(stack.length>keep)closeTop();return}
+  if(k!=='tab'&&S.tab!=='list'){tabEntry=false;S.tab='list';render();window.scrollTo(0,0);return}
+  if(k==='root'){toast('한 번 더 누르면 앱이 닫혀요');exitToast=true}
+});
+let exitToast=false;
+document.addEventListener('click',()=>{if(exitToast){exitToast=false;$('#toast').hidden=true}if(!hasGuard&&!stack.length)ensureGuard()},true);
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stack.length)closeSheet()});
+/* 손잡이나 제목 줄을 아래로 끌면 닫힘 */
+function dragClose(p){
+  let y0=null,dy=0;
+  const start=e=>{if(e.target.closest('button,input,textarea,select,a')||p.scrollTop>4)return;y0=e.touches[0].clientY;dy=0;p.style.transition='none'};
+  const move=e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);p.style.transform=dy?`translateY(${dy}px)`:''};
+  const end=()=>{if(y0===null)return;y0=null;p.style.transition='';if(dy>90)closeSheet();else p.style.transform=''};
+  p.querySelectorAll('.grab,.sh-h').forEach(h=>{h.addEventListener('touchstart',start,{passive:true});h.addEventListener('touchmove',move,{passive:true});h.addEventListener('touchend',end);h.addEventListener('touchcancel',end)});
+}
+/* 키보드가 올라오면 입력칸을 화면 가운데로 */
+sheet.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input:not([type=radio]):not([type=checkbox]),textarea'))setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},300)});
+document.addEventListener('focusin',e=>{if(e.target.id==='q')document.body.classList.add('typing')});
+document.addEventListener('focusout',e=>{if(e.target.id==='q')document.body.classList.remove('typing')});
+/* 금액 입력 */
+const comma=n=>n?Number(n).toLocaleString('ko-KR'):'';
+const kor=n=>{n=Math.round(+n||0);if(!n)return '';const man=Math.floor(n/1e4),r=n%1e4;return (man?man.toLocaleString('ko-KR')+'만':'')+(r?(man?' ':'')+r.toLocaleString('ko-KR'):'')+'원'};
+const moneyField=(name,label,val,chips,ph)=>`<div class="fld money"><span>${label}</span><input name="${name}" inputmode="numeric" enterkeyhint="done" autocomplete="off" value="${esc(comma(val))}" placeholder="${esc(ph)}"><div class="mrow"><small class="mh">${esc(kor(val))}</small><span class="mchips">${chips.map(([l,v,m])=>`<button type="button" data-m="${m}" data-v="${v}">${l}</button>`).join('')}<button type="button" data-m="clr" data-v="0">지우기</button></span></div></div>`;
+function bindMoney(el){
+  el.querySelectorAll('.money').forEach(w=>{
+    const i=w.querySelector('input'),h=w.querySelector('.mh');
+    const show=n=>{i.value=n?comma(n):'';h.textContent=n?kor(n):''};
+    i.addEventListener('input',()=>show(num(i.value)));
+    w.querySelector('.mchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cur=num(i.value)||0,v=+b.dataset.v||0;show(b.dataset.m==='add'?cur+v:b.dataset.m==='set'?v:0);el.dirty=true});
+  });
+}
 const radio=(n,opts,v)=>opts.map(([k,l])=>`<label><input type="radio" name="${n}" value="${esc(k)}"${k===v?' checked':''}><span>${esc(l)}</span></label>`).join('');
 const head=t=>`<div class="sh-h"><h2>${esc(t)}</h2><button type="button" class="x" data-act="close" aria-label="닫기">✕</button></div>`;
 
+function recHTML(id){
+  const i=index().get(id);if(!i)return '';
+  return i.ms.length?`<ul class="mini">${i.ms.map(([mid,m])=>`<li><button type="button" data-act="meet" data-id="${esc(mid)}"><span class="num">${md(m.date)}</span> ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.purpose==='thanks'?' (답례)':''}${m.gift?' / 선물':''}${m.cost?` <span class="mute num">${won(m.cost)}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">아직 기록된 약속이 없어요.</p>';
+}
 function guestSheet(id,after){
   const g=id?S.g.get(id):newGuest({side:S.view==='all'?'both':S.view});
   if(!g)return;
@@ -477,16 +575,18 @@ function guestSheet(id,after){
   <label class="fld"><span>그룹</span><input name="group" list="glist" value="${esc(g.group)}" placeholder="예: 회사 동기, 대학교, 고등학교, 친척" autocomplete="off"><datalist id="glist">${groups.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></label>
   <div class="fld"><span>청첩장 전달</span>${i&&(i.st==='met'||i.st==='plan')?`<p class="note" style="margin:0 0 8px">${i.st==='met'?'약속 기록상 만나서 전달했어요.':'약속이 잡혀 있어요.'} 약속 기록이 아래 선택보다 우선해요.</p>`:''}<div class="seg">${radio('delivery',[['','아직'],['mobile','모바일'],['hand','직접 건넴'],['post','우편'],['skip','안 함']],g.delivery||'')}</div></div>
   <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 2월엔 출장, 평일 저녁만 가능">${esc(g.memo)}</textarea></label>
-  ${id?`<div class="fld"><span>약속 기록</span>${i.ms.length?`<ul class="mini">${i.ms.map(([mid,m])=>`<li><button type="button" data-act="meet" data-id="${esc(mid)}"><span class="num">${md(m.date)}</span> ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.purpose==='thanks'?' (답례)':''}${m.gift?' / 선물':''}${m.cost?` <span class="mute num">${won(m.cost)}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">아직 기록된 약속이 없어요.</p>'}<button type="button" class="btn ghost" data-act="meetwith" data-id="${esc(id)}">이 사람과 약속 추가</button></div>
+  ${id?`<div class="fld"><span>약속 기록</span><div class="rec">${recHTML(id)}</div><button type="button" class="btn ghost" data-act="meetwith" data-id="${esc(id)}">이 사람과 약속 추가</button></div>
   <h3 class="sub-h">결혼식 이후</h3>
   <div class="fld"><span>참석</span><div class="seg">${radio('attend',[['','미정'],['yes','참석'],['no','불참']],g.attend||'')}</div></div>
-  <label class="fld"><span>축의금</span><input name="money" inputmode="decimal" value="${g.money?esc(g.money):''}" placeholder="예: 100000 또는 10만" autocomplete="off"></label>
+  ${moneyField('money','축의금',g.money,[['5만',50000,'set'],['10만',100000,'set'],['20만',200000,'set'],['30만',300000,'set']],'예: 100,000')}
   <label class="chk"><input type="checkbox" name="tGift"${g.tGift?' checked':''}> 답례 선물 전달함</label>
   <label class="fld"><span>선물 메모</span><input name="tGiftNote" value="${esc(g.tGiftNote)}" placeholder="예: 핸드크림 세트" autocomplete="off"></label>
   <div class="fld"><span>밥 사기</span><div class="seg">${radio('tMeal',[['auto','자동 ('+(i.auto?'필요':'필요 없음')+')'],['need','필요'],['no','필요 없음']],g.tMeal||'auto')}</div></div>
   <label class="chk"><input type="checkbox" name="tMealDone"${g.tMealDone?' checked':''}> 밥 사기 완료${i.mealByMeet?' (답례 약속 기록으로 이미 완료)':''}</label>`:''}
   <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delguest" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
-    const f=el.querySelector('#gf');
+    const f=el.querySelector('#gf');bindMoney(el);
+    if(id)el._refresh=()=>{const r=el.querySelector('.rec');if(r&&S.g.has(id))r.innerHTML=recHTML(id)};
+    else requestAnimationFrame(()=>{try{f.elements.name.focus()}catch(_){}});
     f.addEventListener('submit',e=>{
       e.preventDefault();
       const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();
@@ -494,12 +594,12 @@ function guestSheet(id,after){
       if(id){
         const name=str('name');if(!name){f.elements.name.focus();return}
         put('guests',id,{...base,name,attend:str('attend'),money:num(fd.get('money')),tGift:!!fd.get('tGift'),tGiftNote:str('tGiftNote'),tMeal:str('tMeal')||'auto',tMealDone:!!fd.get('tMealDone')},'update');
-        closeSheet();toast('저장했어요');
+        closeSheet(true);toast('저장했어요');
       }else{
         const names=str('name').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
         if(!names.length){f.elements.name.focus();return}
         const ids=names.map(n=>{const nid=uid();put('guests',nid,newGuest({...base,name:n}),'set');return nid});
-        closeSheet();toast(names.length+'명 추가했어요');
+        closeSheet(true);toast(names.length+'명 추가했어요');
         if(after)after(ids);
       }
     });
@@ -516,12 +616,13 @@ function meetSheet(id,preset){
   <div class="fld"><span>종류</span><div class="seg">${radio('kind',Object.entries(KIND),KIND[m.kind]?m.kind:'etc')}</div></div>
   <label class="chk"><input type="checkbox" name="gift"${m.gift?' checked':''}> 선물도 함께 줌</label>
   <label class="fld" id="gn"${m.gift?'':' hidden'}><span>선물 내용</span><input name="giftNote" value="${esc(m.giftNote)}" placeholder="예: 디퓨저" autocomplete="off"></label>
-  <div class="two"><label class="fld"><span>쓴 돈</span><input name="cost" inputmode="decimal" value="${m.cost?esc(m.cost):''}" placeholder="예: 85000 또는 8.5만" autocomplete="off"></label>
+  <div class="two">${moneyField('cost','쓴 돈',m.cost,[['+1만',10000,'add'],['+5만',50000,'add'],['+10만',100000,'add']],'예: 85,000')}
   <div class="fld"><span>누가 만났나</span><div class="seg">${radio('host',[['g',nm('g')],['b',nm('b')],['both','둘이']],m.host||'both')}</div></div></div>
   <div class="fld"><span>목적</span><div class="seg">${radio('purpose',[['invite','청첩장 모임'],['thanks','답례 식사']],m.purpose==='thanks'?'thanks':'invite')}</div></div>
   <div class="fld"><span>함께한 사람 <b id="selc">${sel.size}</b>명</span><div class="pick"><div class="selc" id="chips"></div><input type="search" id="pq" placeholder="이름이나 그룹으로 찾기" autocomplete="off"><ul class="plist" id="plist"></ul><div class="addrow"><input id="newp" placeholder="명단에 없는 사람 바로 추가" autocomplete="off"><button type="button" class="btn ghost" id="newpb">추가</button></div></div></div>
   <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 다음엔 내가 산다고 함">${esc(m.memo)}</textarea></label>
   <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delmeet" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
+    bindMoney(el);
     const f=el.querySelector('#mf'),E=f.elements,pl=el.querySelector('#plist'),pq=el.querySelector('#pq'),ch=el.querySelector('#chips'),np=el.querySelector('#newp');
     const drawChips=()=>{el.querySelector('#selc').textContent=sel.size;ch.innerHTML=[...sel].map(x=>[x,S.g.get(x)]).filter(x=>x[1]).map(([x,g])=>`<button type="button" data-un="${esc(x)}">${esc(g.name)}<i aria-label="빼기">✕</i></button>`).join('')};
     const drawPick=()=>{
@@ -551,7 +652,7 @@ function meetSheet(id,preset){
       const gift=!!fd.get('gift');
       const data={date:str('date'),time:str('time'),place:str('place'),kind:str('kind')||'etc',gift,giftNote:gift?str('giftNote'):'',cost:num(fd.get('cost')),host:str('host')||'both',purpose:str('purpose')||'invite',guests:[...sel],memo:str('memo')};
       if(id)put('meets',id,data,'update');else put('meets',uid(),{...data,createdAt:Date.now()},'set');
-      closeSheet();toast(id?'저장했어요':'약속을 추가했어요');
+      closeSheet(true);toast(id?'저장했어요':'약속을 추가했어요');
     });
   });
 }
@@ -572,7 +673,7 @@ function setSheet(){
   ${standalone()?'':`<h3 class="sub-h">앱으로 설치</h3><p class="note">${installHow()}</p>`}
   </form>`,el=>{
     const f=el.querySelector('#sf');
-    f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();put('settings','main',{...S.set,gName:str('gName'),bName:str('bName'),date:str('date')},'set');closeSheet();toast('저장했어요')});
+    f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();put('settings','main',{...S.set,gName:str('gName'),bName:str('bName'),date:str('date')},'set');closeSheet(true);toast('저장했어요')});
   });
 }
 
@@ -584,10 +685,10 @@ function canShareFile(){try{return !!(navigator.canShare&&navigator.canShare({fi
 function doBackup(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkText()],{type:'application/json'}));a.download=fname();
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);
-  markBk();closeSheet();toast('백업 파일을 저장했어요 (다운로드 폴더)');
+  markBk();closeAll(true);toast('백업 파일을 저장했어요 (다운로드 폴더)');
 }
 async function doShareBk(){
-  try{await navigator.share({files:[new File([bkText()],fname(),{type:'text/plain'})],title:'청모 장부 백업'});markBk();closeSheet();toast('백업을 보냈어요')}
+  try{await navigator.share({files:[new File([bkText()],fname(),{type:'text/plain'})],title:'청모 장부 백업'});markBk();closeAll(true);toast('백업을 보냈어요')}
   catch(e){if(!e||e.name!=='AbortError')toast('보내지 못했어요. 백업 파일 저장을 써 주세요')}
 }
 const rin=$('#restoreIn');
@@ -597,7 +698,7 @@ rin.addEventListener('change',async()=>{
   if(!o||o.app!=='chungmo'||typeof o.guests!=='object'||typeof o.meets!=='object'){toast('청모 장부 백업 파일이 아니에요');return}
   const ng=Object.keys(o.guests||{}).length,nmz=Object.keys(o.meets||{}).length,when=o.savedAt?new Date(o.savedAt).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'}):'';
   openSheet(head('백업 불러오기')+`<p>${when?esc(when)+'에 저장한 ':''}백업에 명단 <b>${ng}명</b>, 약속 <b>${nmz}개</b>가 있어요.</p><p class="note">지금 이 폰의 기록(명단 ${S.g.size}명, 약속 ${S.m.size}개)은 백업 내용으로 바뀌어요. 바로 뒤에 되돌리기도 할 수 있어요.</p><div class="sh-f"><button type="button" class="btn ghost" data-act="close">취소</button><button type="button" class="btn" id="doRestore">불러오기</button></div>`,el=>{
-    el.querySelector('#doRestore').addEventListener('click',()=>{const prev=snapshot();apply(o);closeSheet();toast('백업을 불러왔어요',()=>apply(prev))});
+    el.querySelector('#doRestore').addEventListener('click',()=>{const prev=snapshot();apply(o);closeAll(true);toast('백업을 불러왔어요',()=>apply(prev))});
   });
 });
 
@@ -618,16 +719,19 @@ function csvMeets(){
 
 /* ---------- 이벤트 ---------- */
 let tt;
-function toast(msg,undo){const el=$('#toast');el.innerHTML='<span></span>'+(undo?'<button type="button">되돌리기</button>':'');el.firstChild.textContent=msg;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true;toast('되돌렸어요')};clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},undo?6500:2400)}
+function toast(msg,fn,label){const el=$('#toast');el.innerHTML='<span></span>'+(fn?'<button type="button"></button>':'');el.firstChild.textContent=msg;el.hidden=false;if(fn){const b=el.querySelector('button');b.textContent=label||'되돌리기';b.onclick=()=>{el.hidden=true;fn();if(!label)toast('되돌렸어요')}}clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},fn?6500:2400)}
 function banner(sel,t){const b=$(sel);b.textContent=t;b.hidden=!t}
-function store(){try{localStorage.setItem('cm.view',S.view);localStorage.setItem('cm.tab',S.tab)}catch(e){}}
+function store(){try{localStorage.setItem('cm.view',S.view)}catch(e){}}
 $('#q').addEventListener('input',e=>{S.q=e.target.value;rList(index())});
+document.addEventListener('touchstart',()=>{},{passive:true});
+let lastY=0;window.addEventListener('scroll',()=>{const y=window.scrollY,f=$('#fab');if(y>lastY+6&&y>120)f.classList.add('mini');else if(y<lastY-6||y<120)f.classList.remove('mini');lastY=y},{passive:true});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act],[data-view],[data-tab],[data-f],[data-tf]');
   if(!b)return;
   const d=b.dataset;
   if(d.view){S.view=d.view;store();render();return}
-  if(d.tab){S.tab=d.tab;store();render();window.scrollTo(0,0);return}
+  if(d.tab){goTab(d.tab);return}
   if(d.f){S.f=d.f;render();return}
   if(d.tf){S.tf=d.tf;render();return}
   const id=d.id;
