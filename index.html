@@ -130,6 +130,16 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .mlist{list-style:none;margin:0;padding:0}
 .mc{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(3.4em,max-content) minmax(0,1fr) auto;gap:14px;width:100%;padding:15px 2px;border-bottom:1px solid var(--line);cursor:pointer;align-items:start}
 .mc:focus-visible{outline:2px solid var(--g)}
+.morebtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:16px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line2);background:var(--card);text-align:left}
+.morebtn b{display:block;font-size:16.5px}.morebtn small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.morebtn.on{border-color:var(--hot)}.morebtn.on small{color:var(--hot);font-weight:600}
+.morebtn .arr{font-size:26px;color:var(--mute);line-height:1}
+.mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);list-style:none}
+.mi .who{all:unset;box-sizing:border-box;cursor:pointer;display:block;min-height:44px}
+.mi .who b{font-size:16px}.mi .who small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.mi .who .mm{display:block;margin-top:6px;font-size:14.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap}
+.mi.done .who b,.mi.done .mm{color:var(--mute)}
+.mi .tg{min-width:72px}
 .when b{display:block;font-family:"Gowun Batang",serif;font-size:27px;line-height:1;font-variant-numeric:tabular-nums}
 .when small{display:block;font-size:12.5px;color:var(--mute);margin-top:4px;white-space:nowrap;line-height:1.3}
 .when small+small{margin-top:1px}
@@ -157,12 +167,18 @@ input[type=search]{width:100%;font-size:16px;padding:11px 14px;border:1px solid 
 .tg{min-height:44px;min-width:58px;padding:0 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:14px;white-space:nowrap}
 .tg.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tg.need{border-color:var(--hot);color:var(--hot);font-weight:700}
+.later{margin:40px auto 0;max-width:420px;text-align:center;padding:36px 22px;border-radius:20px;background:var(--soft)}
+.later svg{width:44px;height:44px;color:var(--mute)}
+.later h2{font-size:22px;margin:12px 0 8px}
+.later p{margin:0;color:var(--mute);font-size:15px;line-height:1.65}
 @media(max-width:360px){.tr{grid-template-columns:minmax(0,1fr)}.tb .tg{flex:1}}
 </style>
 <section class="wrap view" id="v-thanks" hidden>
-  <div id="tmeter"></div>
-  <div class="chips" id="tchips"></div>
-  <ul class="rows" id="tlist"><li class="empty">불러오는 중...</li></ul>
+  <div class="later">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11.5" rx="1.5"/><path d="M3 9h18M12 9v11.5M12 9C10.6 5.6 6.6 5 6.6 7.4S10 9 12 9zm0 0c1.4-3.4 5.4-4 5.4-1.6S14 9 12 9z"/></svg>
+    <h2>답례는 결혼식 뒤에</h2>
+    <p>결혼식에 와 주셨거나 축의해 주신 분들의 명단을 따로 꾸린 다음, 여기서 답례를 챙길 거예요. 지금은 쓰지 않는 탭이에요.</p>
+  </div>
 </section>
 
 <style>
@@ -404,7 +420,7 @@ function mCard(id,m,t){
   const names=(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean);
   const d=m.date?pd(m.date):null;
   const when=d?`<b>${d.getMonth()+1}.${d.getDate()}</b><small>${WD[d.getDay()]}요일</small>${m.time?`<small class="num">${esc(m.time)}</small>`:''}`:`<b>미정</b>${m.time?`<small class="num">${esc(m.time)}</small>`:''}`;
-  return `<li><button class="mc" data-act="meet" data-id="${esc(id)}"><span class="when">${when}</span><span><span class="ttl">${esc(m.place||'장소 미정')}</span><span class="tags">${m.date===t?'<span class="tag hot">오늘</span>':''}${m.purpose==='thanks'?'<span class="tag hot">답례</span>':''}<span class="tag">${KIND[m.kind]||'기타'}</span>${m.gift?`<span class="tag">선물${m.giftNote?' '+esc(m.giftNote):''}</span>`:''}</span><span class="ppl">${names.length?esc(names.join(', '))+` <span class="num">(${names.length}명)</span>`:'함께한 사람 미지정'}</span></span><span class="cost num">${m.cost?won(m.cost):'<span class="mute">비용 미입력</span>'}</span></button></li>`;
+  return `<li><button class="mc" data-act="meet" data-id="${esc(id)}"><span class="when">${when}</span><span><span class="ttl">${esc(m.place||'장소 미정')}</span><span class="tags">${m.date===t?'<span class="tag hot">오늘</span>':''}${m.more&&!m.moreDone?'<span class="tag hot">더 챙기기</span>':''}${m.more&&m.moreDone?'<span class="tag">챙김 완료</span>':''}${m.purpose==='thanks'?'<span class="tag">답례</span>':''}<span class="tag">${KIND[m.kind]||'기타'}</span>${m.gift?`<span class="tag">선물${m.giftNote?' '+esc(m.giftNote):''}</span>`:''}</span><span class="ppl">${names.length?esc(names.join(', '))+` <span class="num">(${names.length}명)</span>`:'함께한 사람 미지정'}</span></span><span class="cost num">${m.cost?won(m.cost):'<span class="mute">비용 미입력</span>'}</span></button></li>`;
 }
 
 function rMeets(){
@@ -414,35 +430,14 @@ function rMeets(){
   const up=ms.filter(([,m])=>!m.date||m.date>=t).sort((a,b)=>String(a[1].date||'0').localeCompare(String(b[1].date||'0'))||String(a[1].time||'').localeCompare(String(b[1].time||'')));
   const past=ms.filter(([,m])=>m.date&&m.date<t).sort((a,b)=>b[1].date.localeCompare(a[1].date)||String(b[1].time||'').localeCompare(String(a[1].time||'')));
   const tot=ms.reduce((s,[,m])=>s+(+m.cost||0),0);
-  el.innerHTML=`<div class="tiles"><div><b>${up.length}</b><small>다가오는 약속</small></div><div><b>${past.length}</b><small>지난 약속</small></div><div class="wide"><b class="num">${won(tot)}</b><small>쓴 돈</small></div></div>`+
+  const mc=moreCount();
+  el.innerHTML=`<button type="button" class="morebtn${mc.n?' on':''}" data-act="morelist"><span><b>더 챙길 사람</b><small>${mc.n?`${mc.n}명 남았어요${mc.done?`, ${mc.done}곳 챙김 완료`:''}`:mc.done?`모두 챙겼어요 (${mc.done}곳)`:'약속에서 "더 챙겨야 할 것 같아요"를 켜면 여기 모여요'}</small></span><span class="arr" aria-hidden="true">›</span></button><div class="tiles"><div><b>${up.length}</b><small>다가오는 약속</small></div><div><b>${past.length}</b><small>지난 약속</small></div><div class="wide"><b class="num">${won(tot)}</b><small>쓴 돈</small></div></div>`+
     (up.length?`<h2 class="sec-h">다가오는 약속</h2><ul class="mlist">${up.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
     (past.length?`<h2 class="sec-h">지난 약속</h2><ul class="mlist past">${past.map(([id,m])=>mCard(id,m,t)).join('')}</ul>`:'')+
     (ms.length?'':'<p class="empty">잡힌 약속이 없어요.<br>아래 <b>+ 약속</b>으로 날짜, 장소, 함께한 사람, 쓴 돈을 기록하세요.</p>');
 }
 
-function treat(i,g){
-  let s;
-  if(i.done.length){const best=i.done.reduce((a,x)=>(RANK[x[1].kind]||1)>(RANK[a[1].kind]||1)?x:a);s='청모 '+(KIND[best[1].kind]||'기타')+' '+md(best[1].date)+(i.gift?' + 선물':'')}
-  else if(i.st==='plan')s='청모 예정 '+md(i.plan[0][1].date);
-  else s={todo:'아직 전달 전',mobile:'모바일로만 전달',hand:'직접 건넴 (대접 없이)',post:'우편으로만 전달'}[i.st]||ST[i.st];
-  return [s,g.attend==='yes'?'참석':g.attend==='no'?'불참':'',g.money?'축의 '+won(g.money):'',g.tGift&&g.tGiftNote?g.tGiftNote:''].filter(Boolean).join(' / ');
-}
-
-function rThanks(I){
-  const gs=[...S.g].filter(([id,g])=>vis(g)&&I.get(id).st!=='skip').map(([id,g])=>{const i=I.get(id),giftT=i.sent||g.attend==='yes',left=(giftT&&!g.tGift)||(i.needMeal&&!i.mealDone);return {id,g,i,giftT,left}});
-  const gt=gs.filter(x=>x.giftT),mt=gs.filter(x=>x.i.needMeal);
-  const gd=gt.filter(x=>x.g.tGift).length,mdn=mt.filter(x=>x.i.mealDone).length;
-  $('#tmeter').innerHTML=`<div class="tiles t3"><div><b class="num">${gd}/${gt.length}</b><small>답례 선물</small></div><div><b class="num">${mdn}/${mt.length}</b><small>밥 사기</small></div><div><b>${gs.filter(x=>x.g.attend==='yes').length}</b><small>참석 표시</small></div></div><p class="note">청모 때 식사나 술자리 없이 커피만, 또는 모바일로만 전한 사람은 <b>밥 사기</b>로 표시돼요. 커피에 선물을 곁들였으면 빠져요. 이름을 눌러 직접 바꿀 수 있어요.</p>`;
-  const F={todo:x=>x.left,meal:x=>x.i.needMeal,done:x=>x.giftT&&!x.left,all:()=>true};
-  $('#tchips').innerHTML=[['todo','할 일 남음'],['meal','밥 사야 할 사람'],['done','다 끝남'],['all','전체']].map(([k,l])=>`<button data-tf="${k}" aria-pressed="${S.tf===k}">${l}<b>${gs.filter(F[k]).length}</b></button>`).join('');
-  const L=$('#tlist');
-  if(!loaded){L.innerHTML='<li class="empty">불러오는 중...</li>';return}
-  const rows=gs.filter(F[S.tf]).sort((x,y)=>(+(y.i.needMeal&&!y.i.mealDone)-+(x.i.needMeal&&!x.i.mealDone))||(+y.left-+x.left)||byName(x.g,y.g));
-  L.innerHTML=rows.length?rows.map(({id,g,i})=>{
-    const need=i.needMeal&&!i.mealDone;
-    return `<li class="tr"><button class="tn" data-act="guest" data-id="${esc(id)}"><span class="nm">${esc(g.name)}</span><small>${esc(treat(i,g))}</small></button><span class="tb"><button class="tg${g.tGift?' on':''}" data-act="tgift" data-id="${esc(id)}" aria-pressed="${!!g.tGift}">선물${g.tGift?' ✓':''}</button><button class="tg${i.mealDone?' on':''}${need?' need':''}" data-act="tmeal" data-id="${esc(id)}" aria-pressed="${i.mealDone}">${i.mealDone?'밥 ✓':need?'밥 사기':'밥'}</button></span></li>`;
-  }).join(''):`<li class="empty">${gs.length?'해당하는 사람이 없어요.':'명단에 사람이 생기면 여기서 답례를 챙길 수 있어요.'}</li>`;
-}
+function rThanks(){}
 
 function bars(rows,fmt){
   const mx=Math.max(1,...rows.map(r=>r[1]));
@@ -454,7 +449,7 @@ function rSum(I){
   if(!loaded){el.innerHTML='<p class="empty">불러오는 중...</p>';return}
   const t=today(),ms=[...S.m.values()].filter(vm);
   const sum=a=>a.reduce((s,m)=>s+(+m.cost||0),0);
-  const inv=ms.filter(m=>m.purpose!=='thanks'),thx=ms.filter(m=>m.purpose==='thanks');
+  const inv=ms;
   const ppl=new Set();inv.forEach(m=>(m.guests||[]).forEach(x=>S.g.has(x)&&ppl.add(x)));
   const avg=ppl.size?sum(inv)/ppl.size:0;
   const noCost=ms.filter(m=>m.date&&m.date<t&&!m.cost).length;
@@ -462,10 +457,10 @@ function rSum(I){
   const gm=new Map();
   for(const [id,g] of S.g){if(!vis(g))continue;const i=I.get(id);if(i.st==='skip')continue;const k=g.group||'그룹 없음';const r=gm.get(k)||[0,0];r[1]++;if(i.sent)r[0]++;gm.set(k,r)}
   const grows=[...gm].sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0],'ko'));
-  el.innerHTML=`<div class="bigsum"><small>청모와 답례에 쓴 돈</small><b>${won(sum(ms))}</b><span>청첩장 모임 ${won(sum(inv))} / 답례 ${won(sum(thx))}</span></div>
+  el.innerHTML=`<div class="bigsum"><small>청모에 쓴 돈</small><b>${won(sum(ms))}</b><span>약속 ${ms.length}회, 선물 곁들인 약속 ${ms.filter(m=>m.gift).length}회</span></div>
   <div class="tiles"><div><b>${ms.length}</b><small>약속</small></div><div><b>${ppl.size}</b><small>청모로 만난 사람</small></div><div class="wide"><b class="num">${won(avg)}</b><small>청모 1인당 평균</small></div></div>
   ${noCost?`<p class="note">비용을 안 적은 지난 약속이 ${noCost}개 있어요.</p>`:''}
-  ${kinds.length?`<h2 class="sec-h">종류별</h2>${bars(kinds,won)}<p class="note">선물을 곁들인 청모 ${inv.filter(m=>m.gift).length}회</p>`:''}
+  ${kinds.length?`<h2 class="sec-h">종류별</h2>${bars(kinds,won)}`:''}
   ${grows.length?`<h2 class="sec-h">그룹별 전달 현황</h2><ul class="bars">${grows.map(([k,[s,n]])=>`<li><span class="lb">${esc(k)}</span><span class="trk"><i style="width:${(n?s/n*100:0).toFixed(1)}%"></i></span><span class="v">${s}/${n}명</span></li>`).join('')}</ul>`:''}
   <h2 class="sec-h">내보내기</h2><p class="note">표 형식으로 복사돼서 엑셀이나 구글 시트에 그대로 붙여 넣을 수 있어요.</p>
   <div class="btnrow"><button class="btn ghost" data-act="copyg">명단 복사</button><button class="btn ghost" data-act="copym">약속 복사</button></div>`;
@@ -559,7 +554,7 @@ const head=t=>`<div class="sh-h"><h2>${esc(t)}</h2><button type="button" class="
 
 function recHTML(id){
   const i=index().get(id);if(!i)return '';
-  return i.ms.length?`<ul class="mini">${i.ms.map(([mid,m])=>`<li><button type="button" data-act="meet" data-id="${esc(mid)}"><span class="num">${md(m.date)}</span> ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.purpose==='thanks'?' (답례)':''}${m.gift?' / 선물':''}${m.cost?` <span class="mute num">${won(m.cost)}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">아직 기록된 약속이 없어요.</p>';
+  return i.ms.length?`<ul class="mini">${i.ms.map(([mid,m])=>`<li><button type="button" data-act="meet" data-id="${esc(mid)}"><span class="num">${md(m.date)}</span> ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.purpose==='thanks'?' (답례)':''}${m.gift?' / 선물':''}${m.more&&!m.moreDone?' / <b style="color:var(--hot)">더 챙기기</b>':''}${m.cost?` <span class="mute num">${won(m.cost)}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">아직 기록된 약속이 없어요.</p>';
 }
 function guestSheet(id,after){
   const g=id?S.g.get(id):newGuest({});
@@ -571,14 +566,7 @@ function guestSheet(id,after){
   <label class="fld"><span>그룹</span><input name="group" list="glist" value="${esc(g.group)}" placeholder="예: 회사 동기, 대학교, 고등학교, 친척" autocomplete="off"><datalist id="glist">${groups.map(x=>`<option value="${esc(x)}"></option>`).join('')}</datalist></label>
   <div class="fld"><span>청첩장 전달</span>${i&&(i.st==='met'||i.st==='plan')?`<p class="note" style="margin:0 0 8px">${i.st==='met'?'약속 기록상 만나서 전달했어요.':'약속이 잡혀 있어요.'} 약속 기록이 아래 선택보다 우선해요.</p>`:''}<div class="seg">${radio('delivery',[['','아직'],['mobile','모바일'],['hand','직접 건넴'],['post','우편'],['skip','안 함']],g.delivery||'')}</div></div>
   <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 2월엔 출장, 평일 저녁만 가능">${esc(g.memo)}</textarea></label>
-  ${id?`<div class="fld"><span>약속 기록</span><div class="rec">${recHTML(id)}</div><button type="button" class="btn ghost" data-act="meetwith" data-id="${esc(id)}">이 사람과 약속 추가</button></div>
-  <h3 class="sub-h">결혼식 이후</h3>
-  <div class="fld"><span>참석</span><div class="seg">${radio('attend',[['','미정'],['yes','참석'],['no','불참']],g.attend||'')}</div></div>
-  ${moneyField('money','축의금',g.money,[['5만',50000,'set'],['10만',100000,'set'],['20만',200000,'set'],['30만',300000,'set']],'예: 100,000')}
-  <label class="chk"><input type="checkbox" name="tGift"${g.tGift?' checked':''}> 답례 선물 전달함</label>
-  <label class="fld"><span>선물 메모</span><input name="tGiftNote" value="${esc(g.tGiftNote)}" placeholder="예: 핸드크림 세트" autocomplete="off"></label>
-  <div class="fld"><span>밥 사기</span><div class="seg">${radio('tMeal',[['auto','자동 ('+(i.auto?'필요':'필요 없음')+')'],['need','필요'],['no','필요 없음']],g.tMeal||'auto')}</div></div>
-  <label class="chk"><input type="checkbox" name="tMealDone"${g.tMealDone?' checked':''}> 밥 사기 완료${i.mealByMeet?' (답례 약속 기록으로 이미 완료)':''}</label>`:''}
+  ${id?`<div class="fld"><span>약속 기록</span><div class="rec">${recHTML(id)}</div><button type="button" class="btn ghost" data-act="meetwith" data-id="${esc(id)}">이 사람과 약속 추가</button></div>`:''}
   <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delguest" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
     const f=el.querySelector('#gf');bindMoney(el);
     if(id)el._refresh=()=>{const r=el.querySelector('.rec');if(r&&S.g.has(id))r.innerHTML=recHTML(id)};
@@ -589,7 +577,7 @@ function guestSheet(id,after){
       const base={group:str('group'),memo:str('memo'),delivery:str('delivery')};
       if(id){
         const name=str('name');if(!name){f.elements.name.focus();return}
-        put('guests',id,{...base,name,attend:str('attend'),money:num(fd.get('money')),tGift:!!fd.get('tGift'),tGiftNote:str('tGiftNote'),tMeal:str('tMeal')||'auto',tMealDone:!!fd.get('tMealDone')},'update');
+        put('guests',id,{...base,name},'update');
         closeSheet(true);toast('저장했어요');
       }else{
         const names=str('name').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
@@ -613,8 +601,12 @@ function meetSheet(id,preset){
   <label class="chk"><input type="checkbox" name="gift"${m.gift?' checked':''}> 선물도 함께 줌</label>
   <label class="fld" id="gn"${m.gift?'':' hidden'}><span>선물 내용</span><input name="giftNote" value="${esc(m.giftNote)}" placeholder="예: 디퓨저" autocomplete="off"></label>
   ${moneyField('cost','쓴 돈',m.cost,[['+1만',10000,'add'],['+5만',50000,'add'],['+10만',100000,'add']],'예: 85,000')}
-  <div class="fld"><span>목적</span><div class="seg">${radio('purpose',[['invite','청첩장 모임'],['thanks','답례 식사']],m.purpose==='thanks'?'thanks':'invite')}</div></div>
   <div class="fld"><span>함께한 사람 <b id="selc">${sel.size}</b>명</span><div class="pick"><div class="selc" id="chips"></div><input type="search" id="pq" placeholder="이름이나 그룹으로 찾기" autocomplete="off"><ul class="plist" id="plist"></ul><div class="addrow"><input id="newp" placeholder="명단에 없는 사람 바로 추가" autocomplete="off"><button type="button" class="btn ghost" id="newpb">추가</button></div></div></div>
+  <label class="chk"><input type="checkbox" name="more"${m.more?' checked':''}> 청첩장은 줬지만 더 챙겨야 할 것 같아요</label>
+  <div id="morebox"${m.more?'':' hidden'}>
+    <label class="fld"><span>어떻게 더 챙길지</span><textarea name="moreNote" rows="2" placeholder="예: 커피만 마셔서 다음에 밥 한 번 사기">${esc(m.moreNote)}</textarea></label>
+    <label class="chk"><input type="checkbox" name="moreDone"${m.moreDone?' checked':''}> 챙김 완료</label>
+  </div>
   <label class="fld"><span>메모</span><textarea name="memo" rows="2" placeholder="예: 다음엔 내가 산다고 함">${esc(m.memo)}</textarea></label>
   <div class="sh-f">${id?`<button type="button" class="btn ghost danger" data-act="delmeet" data-id="${esc(id)}">삭제</button>`:''}<button class="btn" type="submit">저장</button></div></form>`,el=>{
     bindMoney(el);
@@ -634,6 +626,7 @@ function meetSheet(id,preset){
       const c=e.target;
       if(c.closest('#plist')&&c.type==='checkbox'){c.checked?sel.add(c.value):sel.delete(c.value);drawChips()}
       else if(c.name==='gift')el.querySelector('#gn').hidden=!c.checked;
+      else if(c.name==='more'){const b=el.querySelector('#morebox');b.hidden=!c.checked;if(c.checked)setTimeout(()=>{try{E.moreNote.focus()}catch(_){}},50)}
     });
     f.addEventListener('click',e=>{const u=e.target.closest('[data-un]');if(!u)return;sel.delete(u.dataset.un);const cb=[...pl.querySelectorAll('input')].find(x=>x.value===u.dataset.un);if(cb)cb.checked=false;drawChips()});
     const addNew=()=>{const names=np.value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);if(!names.length)return;for(const n of names){const nid=uid();put('guests',nid,newGuest({name:n}),'set');sel.add(nid)}np.value='';drawPick();toast(names.length+'명을 명단에 추가했어요')};
@@ -644,11 +637,28 @@ function meetSheet(id,preset){
       e.preventDefault();
       const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();
       const gift=!!fd.get('gift');
-      const data={date:str('date'),time:str('time'),place:str('place'),kind:str('kind')||'etc',gift,giftNote:gift?str('giftNote'):'',cost:num(fd.get('cost')),purpose:str('purpose')||'invite',guests:[...sel],memo:str('memo')};
-      if(id)put('meets',id,data,'update');else put('meets',uid(),{...data,createdAt:Date.now()},'set');
+      const more=!!fd.get('more');
+      const data={date:str('date'),time:str('time'),place:str('place'),kind:str('kind')||'etc',gift,giftNote:gift?str('giftNote'):'',cost:num(fd.get('cost')),guests:[...sel],memo:str('memo'),more,moreNote:more?str('moreNote'):'',moreDone:more&&!!fd.get('moreDone')};
+      if(id)put('meets',id,data,'update');else put('meets',uid(),{...data,purpose:'invite',createdAt:Date.now()},'set');
       closeSheet(true);toast(id?'저장했어요':'약속을 추가했어요');
     });
   });
+}
+
+/* 더 챙길 사람 */
+function moreCount(){
+  const ppl=new Set();let open=0,done=0;
+  for(const m of S.m.values()){if(!m.more)continue;if(m.moreDone){done++;continue}open++;(m.guests||[]).forEach(x=>{if(S.g.has(x))ppl.add(x)})}
+  return {n:ppl.size||open,open,done};
+}
+function moreHTML(){
+  const items=[...S.m].filter(([,m])=>m.more).sort((a,b)=>(+!!a[1].moreDone-+!!b[1].moreDone)||String(a[1].date||'9').localeCompare(String(b[1].date||'9')));
+  if(!items.length)return '<p class="empty">아직 없어요.<br>약속 기록에서 <b>청첩장은 줬지만 더 챙겨야 할 것 같아요</b>를 켜면 여기에 모여요.</p>';
+  return `<ul class="rows">${items.map(([id,m])=>{const names=(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean);
+    return `<li class="mi${m.moreDone?' done':''}"><button type="button" class="who" data-act="meet" data-id="${esc(id)}"><b>${names.length?esc(names.join(', ')):'사람 미지정'}</b><small>${esc(md(m.date))} ${KIND[m.kind]||'기타'}${m.place?' / '+esc(m.place):''}${m.gift?' / 선물':''}</small>${m.moreNote?`<span class="mm">${esc(m.moreNote)}</span>`:''}</button><button type="button" class="tg${m.moreDone?' on':''}" data-act="moredone" data-id="${esc(id)}" aria-pressed="${!!m.moreDone}">${m.moreDone?'챙김 ✓':'챙겼어요'}</button></li>`}).join('')}</ul>`;
+}
+function moreSheet(){
+  openSheet(head('더 챙길 사람')+'<p class="note" style="margin-top:0">청첩장을 주면서 아쉬웠던 사람들이에요. 다 챙겼으면 <b>챙겼어요</b>를 눌러 두세요. 이름을 누르면 약속 기록이 열려요.</p><div id="morelist">'+moreHTML()+'</div>',el=>{el._refresh=()=>{const x=el.querySelector('#morelist');if(x)x.innerHTML=moreHTML()}});
 }
 
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -881,10 +891,10 @@ function copyText(text,msg){
 }
 function csvGuests(){
   const I=index();
-  return tsv([['이름','그룹','청첩장','약속 기록','참석','축의금','답례 선물','선물 메모','밥 사기 필요','밥 사기 완료','메모'],...[...S.g].filter(([,g])=>vis(g)).sort((a,b)=>String(a[1].group||'').localeCompare(String(b[1].group||''),'ko')||byName(a[1],b[1])).map(([id,g])=>{const i=I.get(id);return [g.name,g.group,ST[i.st],i.ms.map(([,m])=>(m.date||'날짜 미정')+' '+(KIND[m.kind]||'기타')+(m.place?' '+m.place:'')+(m.purpose==='thanks'?' (답례)':'')).join('; '),g.attend==='yes'?'참석':g.attend==='no'?'불참':'',g.money||'',g.tGift?'O':'',g.tGiftNote,i.needMeal?'O':'',i.mealDone?'O':'',g.memo]})]);
+  return tsv([['이름','그룹','청첩장','약속 기록','더 챙기기','메모'],...[...S.g].filter(([,g])=>vis(g)).sort((a,b)=>String(a[1].group||'').localeCompare(String(b[1].group||''),'ko')||byName(a[1],b[1])).map(([id,g])=>{const i=I.get(id);return [g.name,g.group,ST[i.st],i.ms.map(([,m])=>(m.date||'날짜 미정')+' '+(KIND[m.kind]||'기타')+(m.place?' '+m.place:'')).join('; '),i.ms.filter(([,m])=>m.more&&!m.moreDone).map(([,m])=>m.moreNote||'O').join('; '),g.memo]})]);
 }
 function csvMeets(){
-  return tsv([['날짜','시간','장소','종류','목적','선물','선물 내용','쓴 돈','함께한 사람','메모'],...[...S.m.values()].filter(vm).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(m=>[m.date,m.time,m.place,KIND[m.kind]||'기타',m.purpose==='thanks'?'답례':'청첩장',m.gift?'O':'',m.giftNote,m.cost||'',(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean).join(', '),m.memo])]);
+  return tsv([['날짜','시간','장소','종류','선물','선물 내용','쓴 돈','함께한 사람','더 챙기기','챙길 메모','챙김 완료','메모'],...[...S.m.values()].filter(vm).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(m=>[m.date,m.time,m.place,KIND[m.kind]||'기타',m.gift?'O':'',m.giftNote,m.cost||'',(m.guests||[]).map(x=>S.g.get(x)?.name).filter(Boolean).join(', '),m.more?'O':'',m.moreNote||'',m.moreDone?'O':'',m.memo])]);
 }
 
 /* ---------- 이벤트 ---------- */
@@ -925,6 +935,8 @@ document.addEventListener('click',e=>{
     case 'copycode':copyText(SY.url+'#'+SY.key,'연결 코드를 복사했어요. 다른 기기 설정에 붙여 넣으세요');break;
     case 'sydis':SY={pendingKey:SY.pendingKey};saveSY();setSync('');{const top=stack[stack.length-1];if(top&&top._refresh)top._refresh()}toast('동기화 연결을 끊었어요. 기록은 이 기기에 그대로 있어요');break;
     case 'dups':dupSheet();break;
+    case 'morelist':moreSheet();break;
+    case 'moredone':{const m=S.m.get(id);if(!m)break;put('meets',id,{moreDone:!m.moreDone},'update');const top=stack[stack.length-1];if(top&&top._refresh)top._refresh();toast(m.moreDone?'다시 챙길 목록에 넣었어요':'챙김 완료로 표시했어요');break}
   }
 });
 
