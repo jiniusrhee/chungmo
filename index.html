@@ -50,6 +50,11 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-w
 .top h1{font-size:32px;flex:1}
 .dday{font-size:14.5px;color:var(--mute);margin-top:4px;min-height:22px}
 .dday b{color:var(--ink);font-size:17px;margin-left:4px}
+.syncst{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:6px;min-height:28px}
+.syncst::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--mute))}
+.syncst.ok{--c:#2e9d5b}.syncst.busy{--c:var(--g)}.syncst.err{--c:var(--hot);color:var(--hot)}
+.steps{margin:8px 0 0;padding-left:1.3em;font-size:14.5px;line-height:1.6}.steps li{margin:6px 0}
+.dup{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px}.dup li{padding:8px 0;border-bottom:1px solid var(--line)}
 .link{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .icon{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
 .icon svg{width:22px;height:22px}
@@ -65,6 +70,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;-w
     <button class="icon" data-act="settings" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
   </div>
   <div class="dday" id="dday"></div>
+  <button class="syncst" id="syncst" type="button" data-act="settings" hidden></button>
   <div class="banner" id="banner" hidden></div>
   <button class="banner bk" id="bk" type="button" data-act="settings" hidden></button>
 </header>
@@ -273,7 +279,7 @@ let seq=0;const uid=()=>Date.now().toString(36)+(seq++).toString(36)+Math.random
 const KIND={meal:'식사',coffee:'커피',drink:'술자리',etc:'기타'};
 const RANK={meal:3,drink:3,coffee:1,etc:1};
 const ST={todo:'아직',plan:'약속 잡힘',met:'만나서 전달',mobile:'모바일 전달',hand:'직접 건넴',post:'우편 전달',skip:'안 함'};
-const S={g:new Map(),m:new Map(),set:{},view:'all',tab:'list',f:'all',tf:'todo',q:''};
+const S={g:new Map(),m:new Map(),set:{},del:{guests:{},meets:{}},view:'all',tab:'list',f:'all',tf:'todo',q:''};
 if(!['list','meets','thanks','sum'].includes(S.tab))S.tab='list';
 let loaded=true,setLoaded=true;
 const KEY='chungmo.data.v1';
@@ -304,12 +310,15 @@ function index(){
 const cat=i=>i.st==='skip'?'skip':i.sent?'sent':i.st==='plan'?'plan':'todo';
 
 /* ---------- 저장 ---------- */
-const snapshot=()=>({app:'chungmo',v:1,savedAt:new Date().toISOString(),guests:Object.fromEntries(S.g),meets:Object.fromEntries(S.m),settings:S.set});
+const plain=()=>({guests:Object.fromEntries(S.g),meets:Object.fromEntries(S.m),settings:S.set,del:S.del});
+const snapshot=()=>({app:'chungmo',v:1,savedAt:new Date().toISOString(),...plain()});
+const normDel=d=>({guests:{...((d&&d.guests)||{})},meets:{...((d&&d.meets)||{})}});
+function setState(o){S.g=new Map(Object.entries(o.guests||{}));S.m=new Map(Object.entries(o.meets||{}));S.set={...(o.settings||{})};S.del=normDel(o.del);if(!S.set.updatedAt&&Object.keys(S.set).length)S.set.updatedAt=1}
 function load(){
   let raw=null;
   try{raw=localStorage.getItem(KEY)}catch(e){return false}
   if(!raw)return true;
-  try{const o=JSON.parse(raw);S.g=new Map(Object.entries(o.guests||{}));S.m=new Map(Object.entries(o.meets||{}));S.set=o.settings||{};return true}
+  try{setState(JSON.parse(raw));return true}
   catch(e){try{localStorage.setItem(KEY+'.broken.'+Date.now(),raw)}catch(_){}return false}
 }
 let saveFail=false;
@@ -317,12 +326,21 @@ function persist(){
   try{localStorage.setItem(KEY,JSON.stringify(snapshot()));if(saveFail){saveFail=false;banner('#banner','')}}
   catch(e){saveFail=true;banner('#banner','이 기기에 저장하지 못했어요. 저장 공간이 부족하거나 시크릿 모드일 수 있어요. 설정에서 백업 파일을 먼저 저장해 두세요.')}
 }
-function apply(o){S.g=new Map(Object.entries(o.guests||{}));S.m=new Map(Object.entries(o.meets||{}));S.set={...(o.settings||{})};persist();render()}
+/* 백업 불러오기처럼 통째로 바꿀 때: 없어진 항목은 삭제 기록을 남겨서 다른 기기에도 반영 */
+function apply(o){
+  const now=Date.now(),del=normDel(S.del);
+  for(const [col,map] of [['guests',S.g],['meets',S.m]]){const nx=o[col]||{};for(const id of map.keys())if(!nx[id])del[col][id]=now;for(const id in nx)delete del[col][id]}
+  const stamp=x=>Object.fromEntries(Object.entries(x||{}).map(([id,d])=>[id,{...d,updatedAt:now}]));
+  setState({guests:stamp(o.guests),meets:stamp(o.meets),settings:{...(o.settings||{}),updatedAt:now},del});
+  persist();render();syncSoon();
+}
 function put(col,id,data,mode){
-  const map=col==='guests'?S.g:col==='meets'?S.m:null;
-  if(map){if(mode==='delete')map.delete(id);else map.set(id,mode==='update'?{...(map.get(id)||{}),...data}:data)}
-  else S.set={...data};
-  persist();render();
+  const now=Date.now(),map=col==='guests'?S.g:col==='meets'?S.m:null;
+  if(map){
+    if(mode==='delete'){map.delete(id);S.del[col][id]=now}
+    else{map.set(id,mode==='update'?{...(map.get(id)||{}),...data,updatedAt:now}:{...data,updatedAt:now});delete S.del[col][id]}
+  }else S.set={...data,updatedAt:now};
+  persist();render();syncSoon();
 }
 function del(col,id){
   const map=col==='guests'?S.g:S.m,old=map.get(id);if(!old)return;
@@ -468,7 +486,7 @@ function showStack(){
 function openSheet(html,mount){
   const p=document.createElement('div');p.className='panel';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
   p.innerHTML='<div class="grab" aria-hidden="true"></div>'+html;
-  const mark=e=>{if(e.target&&e.target.id!=='pq')p.dirty=true};
+  const mark=e=>{if(e.target&&e.target.id!=='pq'&&e.target.id!=='syurl')p.dirty=true};
   p.addEventListener('input',mark);p.addEventListener('change',mark);
   stack.push(p);sheet.appendChild(p);showStack();
   ensureGuard();hpush('sheet');
@@ -522,7 +540,7 @@ function dragClose(p){
 }
 /* 키보드가 올라오면 입력칸을 화면 가운데로 */
 sheet.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input:not([type=radio]):not([type=checkbox]),textarea'))setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},300)});
-document.addEventListener('focusin',e=>{if(e.target.id==='q')document.body.classList.add('typing')});
+document.addEventListener('focusin',e=>{if(e.target.id==='q'&&matchMedia('(pointer:coarse)').matches)document.body.classList.add('typing')});
 document.addEventListener('focusout',e=>{if(e.target.id==='q')document.body.classList.remove('typing')});
 /* 금액 입력 */
 const comma=n=>n?Number(n).toLocaleString('ko-KR'):'';
@@ -643,10 +661,15 @@ function setSheet(){
   <label class="fld"><span>예식일</span><input type="date" name="date" value="${esc(S.set.date||'')}"></label>
   <div class="sh-f"><button class="btn" type="submit">저장</button></div>
   <h3 class="sub-h">백업</h3>
-  <p class="note">기록은 이 폰 안에만 저장돼요. 폰을 바꾸거나 앱 데이터를 지우면 사라지니 가끔 백업 파일을 저장해 두세요. 마지막 백업: <b>${ago(lastBk())}</b> (명단 ${S.g.size}명, 약속 ${S.m.size}개)</p>
+  <p class="note">${SY.url?'기록은 이 기기와 내 구글 계정(동기화)에 저장돼요. 그래도 가끔 백업 파일을 저장해 두면 안심이에요.':'기록은 이 기기 안에만 저장돼요. 기기를 바꾸거나 앱 데이터를 지우면 사라지니 가끔 백업 파일을 저장해 두세요.'} 마지막 백업: <b>${ago(lastBk())}</b> (명단 ${S.g.size}명, 약속 ${S.m.size}개)</p>
   <div class="btnrow"><button type="button" class="btn ghost" data-act="backup">백업 파일 저장</button>${canShareFile()?'<button type="button" class="btn ghost" data-act="sharebk">다른 앱으로 보내기</button>':''}<button type="button" class="btn ghost" data-act="restore">백업 불러오기</button></div>
+  <h3 class="sub-h">PC와 폰 동기화</h3>
+  <div id="sysec">${syncHTML()}</div>
+  ${dupSets().length?`<h3 class="sub-h">중복 정리</h3><p class="note">이름과 그룹이 똑같은 사람이 ${dupSets().length}쌍 있어요. 여러 기기에서 같은 사람을 따로 넣으면 생겨요.</p><div class="btnrow"><button type="button" class="btn ghost" data-act="dups">확인하고 정리하기</button></div>`:''}
   ${standalone()?'':`<h3 class="sub-h">앱으로 설치</h3><p class="note">${installHow()}</p>`}
   </form>`,el=>{
+    el._refresh=()=>{const x=el.querySelector('#sysec');if(x)x.innerHTML=syncHTML()};
+    el.addEventListener('keydown',e=>{if(e.target.id==='syurl'&&e.key==='Enter'){e.preventDefault();syConnect()}});
     const f=el.querySelector('#sf');
     f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),str=k=>String(fd.get(k)||'').trim();put('settings','main',{...S.set,date:str('date')},'set');closeSheet(true);toast('저장했어요')});
   });
@@ -677,12 +700,184 @@ rin.addEventListener('change',async()=>{
   });
 });
 
+/* ---------- 동기화 (내 구글 계정의 Apps Script) ---------- */
+function mergeState(a,b){
+  const ts=d=>(d&&(d.updatedAt||d.createdAt))||0;
+  const out={guests:{},meets:{},settings:{},del:{guests:{},meets:{}}};
+  for(const k of ['guests','meets']){
+    const docs=Object.assign({},(a&&a[k])||{}),del=Object.assign({},(a&&a.del&&a.del[k])||{});
+    const bd=(b&&b[k])||{},bx=(b&&b.del&&b.del[k])||{};
+    for(const id in bx){if(!(del[id]>=bx[id]))del[id]=bx[id]}
+    for(const id in bd){if(!docs[id]||ts(bd[id])>ts(docs[id]))docs[id]=bd[id]}
+    for(const id in del){if(docs[id]){if(ts(docs[id])>del[id])delete del[id];else delete docs[id]}}
+    out[k]=docs;out.del[k]=del;
+  }
+  const sa=(a&&a.settings)||{},sb=(b&&b.settings)||{};
+  out.settings=(ts(sb)>ts(sa)||(ts(sb)===ts(sa)&&Object.keys(sb).length>Object.keys(sa).length))?sb:sa;
+  return out;
+}
+const gsCode=key=>`// 청모 장부 동기화 스크립트. 기록은 이 스크립트의 저장소(내 구글 계정)에만 저장돼요.
+const KEY = '${key}';
+function doGet(e) { return handle_({ key: e && e.parameter ? e.parameter.key : '' }); }
+function doPost(e) {
+  let body = {};
+  try { body = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) {}
+  return handle_(body);
+}
+function handle_(body) {
+  if (!body || body.key !== KEY) return out_({ ok: false, error: 'key' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    let state = load_();
+    if (body.state) {
+      const before = JSON.stringify(state);
+      state = mergeState(state, body.state);
+      if (JSON.stringify(state) !== before) save_(state);
+    }
+    return out_({ ok: true, state: state, at: Date.now() });
+  } finally { lock.releaseLock(); }
+}
+function load_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  const n = Number(all.n || 0);
+  if (!n) return {};
+  let b64 = '';
+  for (let i = 0; i < n; i++) b64 += all['d' + i] || '';
+  try {
+    const blob = Utilities.newBlob(Utilities.base64Decode(b64), 'application/x-gzip');
+    return JSON.parse(Utilities.ungzip(blob).getDataAsString('UTF-8'));
+  } catch (err) { return {}; }
+}
+function save_(o) {
+  const b64 = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(o), 'application/json')).getBytes());
+  const parts = {}, n = Math.ceil(b64.length / 8000);
+  for (let i = 0; i < n; i++) parts['d' + i] = b64.slice(i * 8000, (i + 1) * 8000);
+  parts.n = String(n);
+  PropertiesService.getScriptProperties().setProperties(parts, true);
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+${mergeState.toString()}
+`;
+const SK='cm.sync';
+let SY={};try{SY=JSON.parse(localStorage.getItem(SK)||'{}')||{}}catch(e){SY={}}
+const saveSY=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
+const newKey=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/[+/=]/g,c=>({'+':'-','/':'_','=':''})[c])};
+const hm=t=>new Date(t).toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+let syState='',syMsg='',syncing=false,again=false,syTimer=null;
+function setSync(st,msg){
+  syState=st;syMsg=msg||'';const b=$('#syncst');
+  if(!SY.url){b.hidden=true;return}
+  b.hidden=false;b.className='syncst '+(st==='ok'?'ok':st==='busy'?'busy':st==='err'?'err':'');
+  b.textContent=st==='busy'?'동기화 중...':st==='err'?'동기화 안 됨, 눌러서 확인':st==='off'?'오프라인, 연결되면 맞춰요':SY.okAt?'동기화됨 '+hm(SY.okAt):'동기화 대기';
+  const top=stack[stack.length-1];if(top&&top._refresh&&top.querySelector('#sysec'))top._refresh();
+}
+function syncSoon(ms){if(!SY.url)return;clearTimeout(syTimer);syTimer=setTimeout(doSync,ms??1500)}
+function changesSince(t){
+  const st=plain(),o={guests:{},meets:{},settings:{},del:{guests:{},meets:{}}};
+  for(const k of ['guests','meets']){
+    for(const id in st[k]){const d=st[k][id];if((d.updatedAt||d.createdAt||0)>t)o[k][id]=d}
+    for(const id in st.del[k])if(st.del[k][id]>t)o.del[k][id]=st.del[k][id];
+  }
+  if((st.settings.updatedAt||0)>t)o.settings=st.settings;
+  return o;
+}
+async function callScript(url,key,state){
+  const r=await fetch(url,{method:'POST',body:JSON.stringify({key,state}),redirect:'follow'});
+  const j=await r.json();
+  if(!j||!j.ok)throw new Error(j&&j.error==='key'?'key':'bad');
+  return j;
+}
+async function doSync(){
+  if(!SY.url||!SY.key)return false;
+  if(syncing){again=true;return false}
+  if(!navigator.onLine){setSync('off');return false}
+  syncing=true;setSync('busy');
+  const started=Date.now();let ok=false;
+  try{
+    const j=await callScript(SY.url,SY.key,changesSince((SY.last||0)-3000));
+    setState(mergeState(j.state,plain()));persist();render();
+    const st=plain();
+    for(const k of ['guests','meets'])for(const id in st[k])if((st[k][id].updatedAt||0)>started)again=true;
+    SY.last=started;SY.okAt=Date.now();saveSY();setSync('ok');ok=true;
+  }catch(e){
+    console.error(e);setSync(navigator.onLine?'err':'off',e.message==='key'?'비밀 키가 맞지 않아요.':'동기화 주소에 연결하지 못했어요.');
+  }finally{
+    syncing=false;
+    if(again){again=false;syncSoon(400)}
+  }
+  return ok;
+}
+function syncHTML(){
+  if(SY.url)return `<p class="note">연결됨. ${SY.okAt?'마지막 동기화 '+hm(SY.okAt):'아직 동기화 전'}${syState==='err'?` <b style="color:var(--hot)">${esc(syMsg)}</b>`:''}</p>
+  <div class="btnrow"><button type="button" class="btn ghost" data-act="syncnow">지금 동기화</button><button type="button" class="btn ghost" data-act="copycode">다른 기기용 연결 코드 복사</button><button type="button" class="btn ghost danger" data-act="sydis">연결 끊기</button></div>
+  <p class="note">다른 기기(폰이나 PC)의 청모 장부 설정에서 이 연결 코드를 붙여 넣으면 같은 기록을 쓰게 돼요. 연결 코드는 열쇠와 같으니 나만 쓰는 곳으로 보내 주세요.</p>`;
+  return `<p class="note">내 구글 계정에 작은 저장 스크립트를 하나 만들어 두면, 같은 연결 코드를 넣은 기기끼리 기록이 자동으로 맞춰져요. 처음 한 기기(PC가 편해요)에서 한 번만 만들면 돼요.</p>
+  <ol class="steps">
+   <li><button type="button" class="btn ghost" data-act="copygs">동기화 스크립트 복사</button></li>
+   <li><a href="https://script.new" target="_blank" rel="noopener">script.new</a>를 열어 새 Apps Script 프로젝트를 만들고, 원래 있던 코드를 지운 뒤 붙여 넣고 저장해요.</li>
+   <li><b>배포 → 새 배포</b>에서 유형은 <b>웹 앱</b>, 실행은 <b>나</b>, 액세스 권한은 <b>모든 사용자</b>로 하고 배포해요. 권한 확인 창이 뜨면 허용해요.</li>
+   <li>나온 <b>웹 앱 URL</b>을 아래에 붙여 넣고 연결해요.</li>
+  </ol>
+  <label class="fld"><span>웹 앱 URL 또는 다른 기기의 연결 코드</span><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+  <div class="btnrow"><button type="button" class="btn" data-act="syconnect">연결</button></div>
+  <p class="note">다른 기기에서 이미 연결했다면 그 기기 설정의 <b>연결 코드 복사</b>로 받은 코드를 붙여 넣기만 하면 돼요.</p>`;
+}
+async function syConnect(){
+  const inp=document.querySelector('#syurl');const v=(inp&&inp.value||'').trim();
+  if(!v){toast('웹 앱 URL이나 연결 코드를 붙여 넣어 주세요');return}
+  let [url,key]=v.split('#');url=(url||'').trim();key=(key||SY.pendingKey||'').trim();
+  if(!/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(url)){toast('https로 시작하는 주소를 붙여 넣어 주세요');return}
+  if(!key){toast('먼저 동기화 스크립트를 복사해서 배포하거나, 다른 기기의 연결 코드를 붙여 넣어 주세요');return}
+  const btn=document.querySelector('[data-act=syconnect]');if(btn){btn.disabled=true;btn.textContent='연결 중...'}
+  try{
+    await callScript(url,key,null);
+    SY={url,key,last:0};saveSY();
+    const ok=await doSync();
+    toast(ok?'연결했어요. 두 기기의 기록을 합쳤어요':'연결은 됐는데 동기화가 아직이에요');
+    const top=stack[stack.length-1];if(top&&top._refresh)top._refresh();
+    if(dupSets().length)setTimeout(()=>toast('같은 사람이 두 번 들어간 것 같아요',()=>dupSheet(),'확인'),2600);
+  }catch(e){
+    console.error(e);
+    toast(e.message==='key'?'비밀 키가 달라요. 스크립트를 다시 복사해 붙여 넣고 새로 배포해 주세요':'연결하지 못했어요. 배포할 때 액세스를 모든 사용자로 했는지, 주소가 /exec로 끝나는지 확인해 주세요');
+    if(btn){btn.disabled=false;btn.textContent='연결'}
+  }
+}
+/* 이름과 그룹이 같은 사람 정리 */
+function dupSets(){
+  const m=new Map();
+  for(const [id,g] of S.g){const k=String(g.name||'').trim()+'\u0001'+String(g.group||'').trim();if(!m.has(k))m.set(k,[]);m.get(k).push(id)}
+  return [...m.values()].filter(a=>a.length>1);
+}
+function dupSheet(){
+  const sets=dupSets();if(!sets.length){toast('중복된 사람이 없어요');return}
+  openSheet(head('중복 정리')+`<p class="note">이름과 그룹이 똑같은 사람들이에요. 하나만 남기고, 약속 기록과 메모는 남는 쪽으로 합쳐요. 진짜 동명이인이면 정리하지 말고 이름 뒤에 구분을 붙여 주세요.</p><ul class="dup">${sets.map(a=>{const g=S.g.get(a[0]);return `<li><b>${esc(g.name)}</b> <span class="mute">${esc(g.group||'그룹 없음')}</span> ${a.length}번</li>`}).join('')}</ul><div class="sh-f"><button type="button" class="btn ghost" data-act="close">닫기</button><button type="button" class="btn" id="doDup">${sets.length}쌍 정리하기</button></div>`,el=>{
+    el.querySelector('#doDup').addEventListener('click',()=>{
+      const prev=snapshot(),I=index();let n=0;
+      const score=id=>{const g=S.g.get(id),i=I.get(id);return (i?i.ms.length*100:0)+['memo','delivery','attend','money','tGiftNote'].filter(k=>g[k]).length*10+(g.tGift?5:0)+(g.tMealDone?5:0)};
+      for(const a of dupSets()){
+        const keep=[...a].sort((x,y)=>score(y)-score(x)||(S.g.get(x).createdAt||0)-(S.g.get(y).createdAt||0))[0];
+        const kg={...S.g.get(keep)};
+        for(const id of a){if(id===keep)continue;const g=S.g.get(id);
+          for(const k of ['memo','delivery','attend','money','tGiftNote'])if(!kg[k]&&g[k])kg[k]=g[k];
+          if(g.tGift)kg.tGift=true;if(g.tMealDone)kg.tMealDone=true;
+          for(const [mid,m] of S.m)if((m.guests||[]).includes(id)){const gs=[...new Set(m.guests.map(x=>x===id?keep:x))];put('meets',mid,{guests:gs},'update')}
+          put('guests',id,null,'delete');n++}
+        put('guests',keep,kg,'set');
+      }
+      closeAll(true);toast(n+'명을 정리했어요',()=>apply(prev));
+    });
+  });
+}
+window.addEventListener('online',()=>doSync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
+setInterval(()=>{if(document.visibilityState==='visible')doSync()},120000);
 
 /* ---------- 내보내기 ---------- */
 const tsv=rows=>rows.map(r=>r.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
-function copyText(text){
+function copyText(text,msg){
   const fallback=()=>openSheet(head('직접 복사')+'<p class="note">자동 복사가 막혔어요. 아래를 길게 눌러 전체 선택 후 복사하세요.</p><textarea class="cp" readonly rows="12"></textarea>',el=>{const ta=el.querySelector('textarea');ta.value=text;ta.focus();ta.select()});
-  try{navigator.clipboard.writeText(text).then(()=>toast('복사했어요. 엑셀이나 시트에 붙여 넣으세요'),fallback)}catch(e){fallback()}
+  try{navigator.clipboard.writeText(text).then(()=>toast(msg||'복사했어요. 엑셀이나 시트에 붙여 넣으세요'),fallback)}catch(e){fallback()}
 }
 function csvGuests(){
   const I=index();
@@ -724,13 +919,20 @@ document.addEventListener('click',e=>{
     case 'backup':doBackup();break;
     case 'sharebk':doShareBk();break;
     case 'restore':rin.click();break;
+    case 'copygs':{if(!SY.pendingKey){SY.pendingKey=newKey();saveSY()}copyText(gsCode(SY.pendingKey),'스크립트를 복사했어요. Apps Script에 붙여 넣으세요');break}
+    case 'syconnect':syConnect();break;
+    case 'syncnow':doSync().then(ok=>toast(ok?'동기화했어요':'동기화하지 못했어요. '+syMsg));break;
+    case 'copycode':copyText(SY.url+'#'+SY.key,'연결 코드를 복사했어요. 다른 기기 설정에 붙여 넣으세요');break;
+    case 'sydis':SY={pendingKey:SY.pendingKey};saveSY();setSync('');{const top=stack[stack.length-1];if(top&&top._refresh)top._refresh()}toast('동기화 연결을 끊었어요. 기록은 이 기기에 그대로 있어요');break;
+    case 'dups':dupSheet();break;
   }
 });
 
 /* ---------- 시작 ---------- */
 if(!load())banner('#banner','저장된 기록을 읽지 못했어요. 백업 파일이 있으면 설정에서 불러와 주세요.');
 render();
-window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+window.addEventListener('storage',e=>{if(e.key===KEY){load();render()}if(e.key===SK){try{SY=JSON.parse(e.newValue||'{}')||{}}catch(_){}setSync(syState)}});
+setSync('');if(SY.url)doSync();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
 
